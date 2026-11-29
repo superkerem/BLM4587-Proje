@@ -7,16 +7,11 @@ import '../../models/yemekhane.dart';
 import '../../services/yemekhane_servisi.dart';
 import '../../widgets/panel_ogeleri.dart';
 
-const _aylar = [
-  'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
-];
-
-const _gunAdlari = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-
 DateTime _gunBasi(DateTime t) => DateTime(t.year, t.month, t.day);
 
 bool _ayniGun(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+String _kisaTarih(DateTime gun) => '${gun.day} ${TurkceTarih.aylar[gun.month - 1]}';
 
 class YemekhaneEkrani extends StatelessWidget {
   const YemekhaneEkrani({super.key});
@@ -49,30 +44,41 @@ class _MenuSekmesi extends StatefulWidget {
   State<_MenuSekmesi> createState() => _MenuSekmesiState();
 }
 
-class _MenuSekmesiState extends State<_MenuSekmesi> {
+class _MenuSekmesiState extends State<_MenuSekmesi> with AutomaticKeepAliveClientMixin {
   final DateTime _bugun = _gunBasi(TurkiyeSaati.simdi());
   late DateTime _seciliGun = _bugun;
-  late Future<List<YemekMenusu>> _menuler;
+  OgunTuru _ogun = OgunTuru.ogle;
+  late Future<List<YemekMenusu>> _menuler = YemekhaneServisi.haftalik(_seciliGun, _ogun);
   final Future<List<YemekhaneBinasi>> _binalar = YemekhaneServisi.binalar();
+
+  @override
+  bool get wantKeepAlive => true;
 
   DateTime get _haftaBasi => _seciliGun.subtract(Duration(days: _seciliGun.weekday - 1));
 
-  @override
-  void initState() {
-    super.initState();
-    _menuler = YemekhaneServisi.haftalik(_seciliGun);
+  int get _gunSayisi => _ogun == OgunTuru.aksam ? 7 : 5;
+
+  void _yukle() {
+    _menuler = YemekhaneServisi.haftalik(_seciliGun, _ogun);
   }
 
   Future<void> _yenile() async {
-    final yeni = YemekhaneServisi.haftalik(_seciliGun);
-    setState(() => _menuler = yeni);
-    await yeni.catchError((_) => <YemekMenusu>[]);
+    setState(_yukle);
+    await _menuler.catchError((_) => <YemekMenusu>[]);
+  }
+
+  void _ogunSec(OgunTuru ogun) {
+    if (ogun == _ogun) return;
+    setState(() {
+      _ogun = ogun;
+      _yukle();
+    });
   }
 
   void _haftaDegistir(int hafta) {
     setState(() {
       _seciliGun = _haftaBasi.add(Duration(days: 7 * hafta));
-      _menuler = YemekhaneServisi.haftalik(_seciliGun);
+      _yukle();
     });
   }
 
@@ -81,12 +87,12 @@ class _MenuSekmesiState extends State<_MenuSekmesi> {
   void _bugune() {
     setState(() {
       _seciliGun = _bugun;
-      _menuler = YemekhaneServisi.haftalik(_seciliGun);
+      _yukle();
     });
   }
 
   String _gunEtiketi(DateTime gun) {
-    final ad = '${gun.day} ${_aylar[gun.month - 1]} ${_gunAdlari[gun.weekday - 1]}';
+    final ad = '${_kisaTarih(gun)} ${TurkceTarih.gunler[gun.weekday - 1]}';
     if (_ayniGun(gun, _bugun)) return 'Bugün · $ad';
     if (_ayniGun(gun, _bugun.add(const Duration(days: 1)))) return 'Yarın · $ad';
     return ad;
@@ -94,9 +100,9 @@ class _MenuSekmesiState extends State<_MenuSekmesi> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final haftaBasi = _haftaBasi;
-    final haftaSonu = haftaBasi.add(const Duration(days: 4));
-    final haftaGunleri = [for (var i = 0; i < 5; i++) haftaBasi.add(Duration(days: i))];
+    final haftaGunleri = [for (var i = 0; i < _gunSayisi; i++) haftaBasi.add(Duration(days: i))];
 
     return RefreshIndicator(
       onRefresh: _yenile,
@@ -104,6 +110,19 @@ class _MenuSekmesiState extends State<_MenuSekmesi> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<OgunTuru>(
+              segments: const [
+                ButtonSegment(value: OgunTuru.ogle, label: Text('Öğle'), icon: Icon(Icons.wb_sunny_outlined)),
+                ButtonSegment(value: OgunTuru.aksam, label: Text('Akşam'), icon: Icon(Icons.nights_stay_outlined)),
+              ],
+              selected: {_ogun},
+              showSelectedIcon: false,
+              onSelectionChanged: (secim) => _ogunSec(secim.first),
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
               IconButton(
@@ -113,7 +132,7 @@ class _MenuSekmesiState extends State<_MenuSekmesi> {
               ),
               Expanded(
                 child: Text(
-                  '${haftaBasi.day} ${_aylar[haftaBasi.month - 1]} - ${haftaSonu.day} ${_aylar[haftaSonu.month - 1]}',
+                  '${_kisaTarih(haftaBasi)} - ${_kisaTarih(haftaGunleri.last)}',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w600, color: Renkler.yazi),
                 ),
@@ -142,7 +161,7 @@ class _MenuSekmesiState extends State<_MenuSekmesi> {
           if (!_ayniGun(_seciliGun, _bugun))
             Center(child: TextButton(onPressed: _bugune, child: const Text('Bugüne dön'))),
           const SizedBox(height: 16),
-          BolumBasligi(_gunEtiketi(_seciliGun)),
+          BolumBasligi('${_ogun.etiket} Menüsü · ${_gunEtiketi(_seciliGun)}'),
           FutureBuilder<List<YemekMenusu>>(
             future: _menuler,
             builder: (context, durum) {
@@ -164,13 +183,13 @@ class _MenuSekmesiState extends State<_MenuSekmesi> {
                 final haftaSonuMu = _seciliGun.weekday >= DateTime.saturday;
                 return BosDurum(
                   ikon: Icons.event_busy,
-                  baslik: 'Bu gün için menü yok',
-                  aciklama: haftaSonuMu
-                      ? 'Hafta sonları yemekhane menüsü yayımlanmıyor.'
-                      : 'Bu günün menüsü henüz girilmedi.',
+                  baslik: 'Bu gün için ${_ogun.etiket.toLowerCase()} menüsü yok',
+                  aciklama: _ogun == OgunTuru.ogle && haftaSonuMu
+                      ? 'Hafta sonları öğle menüsü yayımlanmıyor, akşam menüsüne bakabilirsiniz.'
+                      : 'Bu günün menüsü henüz yüklenmedi.',
                 );
               }
-              return _MenuKarti(menu: menu);
+              return _MenuKarti(menu: menu, kaloriGoster: _ogun == OgunTuru.ogle);
             },
           ),
           const SizedBox(height: 12),
@@ -178,10 +197,91 @@ class _MenuSekmesiState extends State<_MenuSekmesi> {
             future: _binalar,
             builder: (context, durum) {
               final binalar = durum.data ?? const <YemekhaneBinasi>[];
-              return Column(
-                children: [for (final bina in binalar) _YemekhaneBinasiSatiri(bina: bina)],
-              );
+              return Column(children: [for (final bina in binalar) _YemekhaneBinasiSatiri(bina: bina)]);
             },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuKarti extends StatelessWidget {
+  const _MenuKarti({required this.menu, required this.kaloriGoster});
+
+  final YemekMenusu menu;
+  final bool kaloriGoster;
+
+  @override
+  Widget build(BuildContext context) {
+    final vejetaryen = menu.vejetaryenSecenek;
+    return PanelKart(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final yemek in menu.yemekler) _MenuSatiri(yemek: yemek, kaloriGoster: kaloriGoster),
+          if (vejetaryen != null && vejetaryen.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.eco_outlined, size: 18, color: Renkler.vurgu),
+                const SizedBox(width: 6),
+                Expanded(child: Text('Vejetaryen: $vejetaryen', style: const TextStyle(color: Renkler.vurgu))),
+              ],
+            ),
+          ],
+          if (kaloriGoster && menu.kalori != null) ...[
+            const Divider(height: 24),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Rozet(
+                metin: 'Toplam ${menu.kalori} kcal',
+                arkaPlan: Renkler.vurguAcik,
+                yaziRengi: Renkler.vurguKoyu,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuSatiri extends StatelessWidget {
+  const _MenuSatiri({required this.yemek, required this.kaloriGoster});
+
+  final MenuYemegi yemek;
+  final bool kaloriGoster;
+
+  @override
+  Widget build(BuildContext context) {
+    final kalori = kaloriGoster ? yemek.kalori : null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 96,
+            child: Text(
+              yemek.etiket,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Renkler.yaziSoluk),
+            ),
+          ),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                text: yemek.ad,
+                style: const TextStyle(fontWeight: FontWeight.w500, color: Renkler.yazi),
+                children: [
+                  if (kalori != null)
+                    TextSpan(
+                      text: '  $kalori kcal',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Renkler.yaziSoluk),
+                    ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -211,83 +311,10 @@ class _YemekhaneBinasiSatiri extends StatelessWidget {
               ],
             ),
           ),
-          TextButton.icon(
+          IconButton(
+            tooltip: 'Haritada göster',
             onPressed: () => Navigator.pushNamed(context, '/kampus/harita', arguments: bina.id),
-            icon: const Icon(Icons.place_outlined, size: 18),
-            label: const Text('Haritada göster'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MenuKarti extends StatelessWidget {
-  const _MenuKarti({required this.menu});
-
-  final YemekMenusu menu;
-
-  @override
-  Widget build(BuildContext context) {
-    return PanelKart(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _MenuSatiri(etiket: 'Çorba', yemek: menu.corba),
-          _MenuSatiri(etiket: 'Ana Yemek', yemek: menu.anaYemek),
-          if (menu.yanYemek?.isNotEmpty ?? false) _MenuSatiri(etiket: 'Yan Yemek', yemek: menu.yanYemek!),
-          if (menu.tatli?.isNotEmpty ?? false) _MenuSatiri(etiket: 'Tatlı / Meyve', yemek: menu.tatli!),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (menu.vejetaryenSecenek?.isNotEmpty ?? false)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.eco_outlined, size: 18, color: Color(0xFF1A7F37)),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        'Vejetaryen: ${menu.vejetaryenSecenek}',
-                        style: const TextStyle(color: Color(0xFF1A7F37)),
-                      ),
-                    ),
-                  ],
-                ),
-              if (menu.kalori != null) Rozet.kullanici(metin: '${menu.kalori} kcal'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MenuSatiri extends StatelessWidget {
-  const _MenuSatiri({required this.etiket, required this.yemek});
-
-  final String etiket;
-  final String yemek;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 100,
-            child: Text(
-              etiket,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Renkler.yaziSoluk),
-            ),
-          ),
-          Expanded(
-            child: Text(yemek, style: const TextStyle(fontWeight: FontWeight.w500, color: Renkler.yazi)),
+            icon: const Icon(Icons.place_outlined, color: Renkler.vurgu),
           ),
         ],
       ),
@@ -302,17 +329,20 @@ class _KantinSekmesi extends StatefulWidget {
   State<_KantinSekmesi> createState() => _KantinSekmesiState();
 }
 
-class _KantinSekmesiState extends State<_KantinSekmesi> {
+class _KantinSekmesiState extends State<_KantinSekmesi> with AutomaticKeepAliveClientMixin {
   late Future<List<Kantin>> _kantinler = YemekhaneServisi.kantinler();
 
+  @override
+  bool get wantKeepAlive => true;
+
   Future<void> _yenile() async {
-    final yeni = YemekhaneServisi.kantinler();
-    setState(() => _kantinler = yeni);
-    await yeni.catchError((_) => <Kantin>[]);
+    setState(() => _kantinler = YemekhaneServisi.kantinler());
+    await _kantinler.catchError((_) => <Kantin>[]);
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return RefreshIndicator(
       onRefresh: _yenile,
       child: FutureBuilder<List<Kantin>>(
@@ -374,24 +404,21 @@ class _KantinKarti extends StatelessWidget {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Renkler.yazi),
                   ),
                 ),
-                TextButton.icon(
+                IconButton(
+                  tooltip: 'Haritada göster',
                   onPressed: () => Navigator.pushNamed(context, '/kampus/harita', arguments: kantin.id),
-                  icon: const Icon(Icons.place_outlined, size: 18),
-                  label: const Text('Haritada göster'),
+                  icon: const Icon(Icons.place_outlined, color: Renkler.vurgu),
                 ),
               ],
             ),
             if (kategoriler.isEmpty)
               const Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('Bu kantin için ürün bilgisi henüz girilmedi.', style: TextStyle(color: Renkler.yaziSoluk)),
+                child: Text('Henüz ürün yok', style: TextStyle(color: Renkler.yaziSoluk)),
               ),
-            for (final kategori in kategoriler.entries) ...[
+            for (final kategori in kategoriler) ...[
               const SizedBox(height: 12),
-              Text(
-                KantinUrunu.kategoriAdi(kategori.key),
-                style: const TextStyle(fontWeight: FontWeight.w600, color: Renkler.vurgu),
-              ),
+              Text(kategori.key.etiket, style: const TextStyle(fontWeight: FontWeight.w600, color: Renkler.vurgu)),
               for (final urun in kategori.value) _UrunSatiri(urun: urun),
             ],
           ],
@@ -410,7 +437,7 @@ class _UrunSatiri extends StatelessWidget {
   Widget build(BuildContext context) {
     final renk = urun.mevcutMu ? Renkler.yazi : Renkler.yaziSoluk;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Renkler.kenar))),
       child: Row(
         children: [

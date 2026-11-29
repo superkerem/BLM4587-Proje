@@ -179,6 +179,18 @@ class _YonetimModulleri extends StatelessWidget {
         aciklama: 'Sınavların tarihini, saatini ve dersliklerini girin.',
         rota: '/yonetim/sinavlar',
       ),
+      _ModulKarti(
+        ikon: Icons.restaurant_menu_outlined,
+        baslik: 'Yemek Menüsü',
+        aciklama: "SKS'nin aylık öğle ve akşam menüsü Excel dosyalarını yükleyin.",
+        rota: '/yonetim/yemek-menusu',
+      ),
+      _ModulKarti(
+        ikon: Icons.storefront_outlined,
+        baslik: 'Kantin Menüsü',
+        aciklama: 'Kantin ürünlerini ve fiyatlarını ekleyin, düzenleyin veya silin.',
+        rota: '/yonetim/kantin-menusu',
+      ),
     ];
 
     return LayoutBuilder(
@@ -194,16 +206,22 @@ class _YonetimModulleri extends StatelessWidget {
           );
         }
 
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < kartlar.length; i++) ...[
-                if (i > 0) const SizedBox(width: 12),
-                Expanded(child: kartlar[i]),
-              ],
+        return Column(
+          children: [
+            for (var i = 0; i < kartlar.length; i += 2) ...[
+              if (i > 0) const SizedBox(height: 12),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: kartlar[i]),
+                    const SizedBox(width: 12),
+                    Expanded(child: i + 1 < kartlar.length ? kartlar[i + 1] : const SizedBox.shrink()),
+                  ],
+                ),
+              ),
             ],
-          ),
+          ],
         );
       },
     );

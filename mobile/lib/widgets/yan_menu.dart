@@ -109,6 +109,20 @@ class YanMenu extends StatelessWidget {
                       aktif: aktifRota.startsWith('/yonetim/sinav'),
                       onTap: () => _git(context, '/yonetim/sinavlar'),
                     ),
+                  if (oturum.yoneticiMi)
+                    _MenuBaglantisi(
+                      ikon: Icons.restaurant_menu_outlined,
+                      baslik: 'Yemek Menüsü',
+                      aktif: aktifRota.startsWith('/yonetim/yemek'),
+                      onTap: () => _git(context, '/yonetim/yemek-menusu'),
+                    ),
+                  if (oturum.yoneticiMi)
+                    _MenuBaglantisi(
+                      ikon: Icons.storefront_outlined,
+                      baslik: 'Kantin Menüsü',
+                      aktif: aktifRota.startsWith('/yonetim/kantin'),
+                      onTap: () => _git(context, '/yonetim/kantin-menusu'),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 8, 0, 4),
                     child: Row(

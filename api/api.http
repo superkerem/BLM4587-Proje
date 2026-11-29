@@ -200,15 +200,15 @@ Authorization: Bearer {{giris.response.body.token}}
 POST {{api_HostAddress}}/api/kutuphane/rezervasyonlar/1/bosalt
 Authorization: Bearer {{giris.response.body.token}}
 
-### Bugünün yemek menüsü (tarih verilmezse bugün)
-GET {{api_HostAddress}}/api/yemekhane/menu?tarih=2026-11-27
+### Günün öğle menüsü (tarih verilmezse bugün)
+GET {{api_HostAddress}}/api/yemekhane/menu?tarih=2026-11-27&ogun=Ogle
 Authorization: Bearer {{giris.response.body.token}}
 
-### Haftalık menü (verilen tarihin haftası)
-GET {{api_HostAddress}}/api/yemekhane/haftalik?tarih=2026-11-27
+### Haftalık akşam menüsü (öğle 5 gün, akşam 7 gün)
+GET {{api_HostAddress}}/api/yemekhane/haftalik?tarih=2026-11-27&ogun=Aksam
 Authorization: Bearer {{giris.response.body.token}}
 
-### Yemekhane binası (haritada göstermek için)
+### Yemekhane binası
 GET {{api_HostAddress}}/api/yemekhane/binalar
 Authorization: Bearer {{giris.response.body.token}}
 
@@ -216,6 +216,83 @@ Authorization: Bearer {{giris.response.body.token}}
 GET {{api_HostAddress}}/api/yemekhane/kantinler
 Authorization: Bearer {{giris.response.body.token}}
 
-### Tek kantin
-GET {{api_HostAddress}}/api/yemekhane/kantinler/12
+### Yüklü menüler (yalnızca Yonetici)
+GET {{api_HostAddress}}/api/yonetim/yemek-menuleri
+Authorization: Bearer {{giris.response.body.token}}
+
+### Menü Excel önizlemesi (yalnızca Yonetici, dosyayı Swagger'dan seçmek daha kolay)
+POST {{api_HostAddress}}/api/yonetim/yemek-menuleri/onizleme
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: multipart/form-data; boundary=sinir
+
+--sinir
+Content-Disposition: form-data; name="ogun"
+
+Ogle
+--sinir
+Content-Disposition: form-data; name="dosya"; filename="ogle.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ./ogle.xlsx
+--sinir--
+
+### Seçilen günleri kaydet (yalnızca Yonetici)
+POST {{api_HostAddress}}/api/yonetim/yemek-menuleri
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "ogun": "Ogle",
+  "menuler": [
+    {
+      "tarih": "2026-12-01",
+      "corba": "Sebze Çorba",
+      "corbaKalori": 150,
+      "anaYemek": "Etli Nohut",
+      "anaYemekKalori": 420,
+      "yanYemek": "Pirinç Pilavı",
+      "yanYemekKalori": 360,
+      "tatli": "Ayran",
+      "tatliKalori": 70,
+      "kalori": 1000
+    }
+  ]
+}
+
+### Bir ayın menüsünü sil (yalnızca Yonetici)
+DELETE {{api_HostAddress}}/api/yonetim/yemek-menuleri?yil=2026&ay=12&ogun=Ogle
+Authorization: Bearer {{giris.response.body.token}}
+
+### Kantin ürünü ekle (yalnızca Yonetici)
+POST {{api_HostAddress}}/api/yonetim/kantin-urunleri
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "mekanId": 12,
+  "kategori": "SicakIcecek",
+  "ad": "Çay",
+  "fiyat": "15,00",
+  "mevcutMu": true
+}
+
+### Kantin ürününü güncelle (yalnızca Yonetici)
+PUT {{api_HostAddress}}/api/yonetim/kantin-urunleri/1
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "mekanId": 12,
+  "kategori": "SicakIcecek",
+  "ad": "Çay",
+  "fiyat": "17.50",
+  "mevcutMu": true
+}
+
+### Satışta / Tükendi geçişi (yalnızca Yonetici)
+POST {{api_HostAddress}}/api/yonetim/kantin-urunleri/1/durum
+Authorization: Bearer {{giris.response.body.token}}
+
+### Kantin ürününü sil (yalnızca Yonetici)
+DELETE {{api_HostAddress}}/api/yonetim/kantin-urunleri/1
 Authorization: Bearer {{giris.response.body.token}}

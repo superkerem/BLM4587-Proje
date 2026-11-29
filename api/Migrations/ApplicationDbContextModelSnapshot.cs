@@ -684,13 +684,26 @@ namespace api.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
+                    b.Property<int?>("AnaYemekKalori")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Corba")
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
+                    b.Property<int?>("CorbaKalori")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("Kalori")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Ogun")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasDefaultValue("Ogle");
 
                     b.Property<DateOnly>("Tarih")
                         .HasColumnType("date");
@@ -698,6 +711,9 @@ namespace api.Migrations
                     b.Property<string>("Tatli")
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
+
+                    b.Property<int?>("TatliKalori")
+                        .HasColumnType("integer");
 
                     b.Property<string>("VejetaryenSecenek")
                         .HasMaxLength(80)
@@ -707,9 +723,12 @@ namespace api.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
+                    b.Property<int?>("YanYemekKalori")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Tarih")
+                    b.HasIndex("Tarih", "Ogun")
                         .IsUnique();
 
                     b.ToTable("YemekMenuleri");

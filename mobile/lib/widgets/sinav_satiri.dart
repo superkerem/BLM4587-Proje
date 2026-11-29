@@ -77,7 +77,7 @@ class SinavSatiri extends StatelessWidget {
               icon: const Icon(Icons.map_outlined, color: Renkler.vurgu),
               onPressed: () => Navigator.pushNamed(context, '/kampus/harita', arguments: mekanId),
             ),
-          if (sonEk != null) sonEk!,
+          ?sonEk,
         ],
       ),
     );

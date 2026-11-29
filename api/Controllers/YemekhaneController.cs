@@ -21,39 +21,50 @@ namespace api.Controllers
             _context = context;
         }
 
-        // ?tarih=2026-11-27 verilmezse bugünün (Türkiye saatiyle) menüsü döner.
         [HttpGet("menu")]
         [ProducesResponseType<YemekMenusuBilgisi>(StatusCodes.Status200OK)]
         [ProducesResponseType<HataYaniti>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType<HataYaniti>(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> Menu([FromQuery] string? tarih)
+        public async Task<IActionResult> Menu([FromQuery] string? tarih, [FromQuery] string? ogun)
         {
             if (!TarihiCoz(tarih, out var gun))
             {
                 return BadRequest(HataYaniti.Alan("tarih", "Tarih yyyy-MM-dd biçiminde olmalıdır."));
             }
 
-            var menu = await _context.YemekMenuleri.AsNoTracking().FirstOrDefaultAsync(m => m.Tarih == gun);
+            if (!OgunuCoz(ogun, out var ogunTuru))
+            {
+                return BadRequest(HataYaniti.Alan("ogun", "Öğün Ogle ya da Aksam olmalıdır."));
+            }
+
+            var menu = await _context.YemekMenuleri
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Tarih == gun && m.Ogun == ogunTuru);
+
             return menu == null ? NotFound(new HataYaniti("Bu gün için menü yok.")) : Ok(MenuyuDonustur(menu));
         }
 
-        // Verilen tarihin içinde olduğu haftanın (pazartesi-cuma) menüleri.
         [HttpGet("haftalik")]
         [ProducesResponseType<List<YemekMenusuBilgisi>>(StatusCodes.Status200OK)]
         [ProducesResponseType<HataYaniti>(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> Haftalik([FromQuery] string? tarih)
+        public async Task<IActionResult> Haftalik([FromQuery] string? tarih, [FromQuery] string? ogun)
         {
             if (!TarihiCoz(tarih, out var gun))
             {
                 return BadRequest(HataYaniti.Alan("tarih", "Tarih yyyy-MM-dd biçiminde olmalıdır."));
             }
 
+            if (!OgunuCoz(ogun, out var ogunTuru))
+            {
+                return BadRequest(HataYaniti.Alan("ogun", "Öğün Ogle ya da Aksam olmalıdır."));
+            }
+
             var haftaBasi = gun.AddDays(-(((int)gun.DayOfWeek + 6) % 7));
-            var haftaSonu = haftaBasi.AddDays(6);
+            var haftaSonu = haftaBasi.AddDays(ogunTuru == OgunTuru.Aksam ? 6 : 4);
 
             var menuler = await _context.YemekMenuleri
                 .AsNoTracking()
-                .Where(m => m.Tarih >= haftaBasi && m.Tarih <= haftaSonu)
+                .Where(m => m.Ogun == ogunTuru && m.Tarih >= haftaBasi && m.Tarih <= haftaSonu)
                 .OrderBy(m => m.Tarih)
                 .ToListAsync();
 
@@ -74,7 +85,19 @@ namespace api.Controllers
             return Ok(kantinler.Select(KantiniDonustur));
         }
 
-        // Yemekhanenin bulunduğu bina(lar); mobil uygulama "Haritada göster" için kullanır.
+        [HttpGet("kantinler/{id:int}")]
+        [ProducesResponseType<KantinBilgisi>(StatusCodes.Status200OK)]
+        [ProducesResponseType<HataYaniti>(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> Kantin(int id)
+        {
+            var kantin = await _context.Mekanlar
+                .AsNoTracking()
+                .Include(m => m.Urunler)
+                .FirstOrDefaultAsync(m => m.Id == id && m.Tur == MekanTuru.Kantin);
+
+            return kantin == null ? NotFound(new HataYaniti("Kantin bulunamadı.")) : Ok(KantiniDonustur(kantin));
+        }
+
         [HttpGet("binalar")]
         [ProducesResponseType<List<YemekhaneBinasi>>(StatusCodes.Status200OK)]
         public async Task<IActionResult> Binalar()
@@ -89,19 +112,6 @@ namespace api.Controllers
             return Ok(binalar);
         }
 
-        [HttpGet("kantinler/{id:int}")]
-        [ProducesResponseType<KantinBilgisi>(StatusCodes.Status200OK)]
-        [ProducesResponseType<HataYaniti>(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> Kantin(int id)
-        {
-            var kantin = await _context.Mekanlar
-                .AsNoTracking()
-                .Include(m => m.Urunler)
-                .FirstOrDefaultAsync(m => m.Id == id && m.Tur == MekanTuru.Kantin);
-
-            return kantin == null ? NotFound(new HataYaniti("Kantin bulunamadı.")) : Ok(KantiniDonustur(kantin));
-        }
-
         private static bool TarihiCoz(string? metin, out DateOnly gun)
         {
             if (string.IsNullOrWhiteSpace(metin))
@@ -113,15 +123,34 @@ namespace api.Controllers
             return DateOnly.TryParseExact(metin, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out gun);
         }
 
-        private static YemekMenusuBilgisi MenuyuDonustur(YemekMenusu m) => new(
+        private static bool OgunuCoz(string? metin, out OgunTuru ogun)
+        {
+            if (string.IsNullOrWhiteSpace(metin))
+            {
+                ogun = OgunTuru.Ogle;
+                return true;
+            }
+
+            return Enum.TryParse(metin, true, out ogun) && Enum.IsDefined(ogun);
+        }
+
+        public static YemekMenusuBilgisi MenuyuDonustur(YemekMenusu m) => new(
             m.Id,
             m.Tarih.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            m.Ogun.ToString(),
             m.Corba,
+            m.CorbaKalori,
             m.AnaYemek,
+            m.AnaYemekKalori,
             m.YanYemek,
+            m.YanYemekKalori,
             m.Tatli,
+            m.TatliKalori,
             m.VejetaryenSecenek,
             m.Kalori);
+
+        public static KantinUrunuBilgisi UrunuDonustur(KantinUrunu u) =>
+            new(u.Id, u.MekanId, u.Ad, u.Kategori.ToString(), u.Fiyat, u.MevcutMu);
 
         private static KantinBilgisi KantiniDonustur(Mekan m) => new(
             m.Id,
@@ -130,7 +159,7 @@ namespace api.Controllers
             m.Urunler
                 .OrderBy(u => u.Kategori)
                 .ThenBy(u => u.Ad)
-                .Select(u => new KantinUrunuBilgisi(u.Id, u.Ad, u.Kategori.ToString(), u.Fiyat, u.MevcutMu))
+                .Select(UrunuDonustur)
                 .ToList());
     }
 }

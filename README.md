@@ -141,6 +141,30 @@ dersliklerin veritabanında bulunması ve bitiş saatinin başlangıçtan sonra 
 her açılışta `Data/Tohum/ders_programi.json` dosyasıyla eşitlenir; 16–21 Kasım vize programı
 (`Data/Tohum/sinav_programi.json`) sınav tablosu boşsa bir kez eklenir.
 
+### Yemekhane ve Kantin (6. Hafta)
+
+| Uç nokta | Yetki | Açıklama |
+|---|---|---|
+| `GET /api/yemekhane/menu?tarih=2026-12-01&ogun=Ogle` | Giriş yapmış | Günün öğle ya da akşam menüsü |
+| `GET /api/yemekhane/haftalik?tarih=2026-12-01&ogun=Aksam` | Giriş yapmış | Haftalık menü; öğle 5 gün, akşam 7 gün |
+| `GET /api/yemekhane/kantinler` | Giriş yapmış | Kantinler ve kategorilere göre ürünleri |
+| `GET /api/yemekhane/binalar` | Giriş yapmış | Yemekhane binası (haritada göstermek için) |
+| `POST /api/yonetim/yemek-menuleri/onizleme` | Yalnızca `Yonetici` | SKS'nin aylık menü Excel dosyasını (.xlsx) okuyup önizleme döndürür, kaydetmez |
+| `POST /api/yonetim/yemek-menuleri` | Yalnızca `Yonetici` | Seçilen günleri kaydeder; aynı tarih ve öğün varsa günceller |
+| `GET /api/yonetim/yemek-menuleri` | Yalnızca `Yonetici` | Yüklü menülerin ay ve öğün bazında özeti |
+| `DELETE /api/yonetim/yemek-menuleri?yil=2026&ay=12&ogun=Ogle` | Yalnızca `Yonetici` | Bir ayın öğle ya da akşam menüsünü siler |
+| `GET /api/yonetim/kantin-urunleri/{id}` | Yalnızca `Yonetici` | Tek ürün |
+| `POST /api/yonetim/kantin-urunleri` | Yalnızca `Yonetici` | Ürün ekler |
+| `PUT /api/yonetim/kantin-urunleri/{id}` | Yalnızca `Yonetici` | Ürünü günceller |
+| `POST /api/yonetim/kantin-urunleri/{id}/durum` | Yalnızca `Yonetici` | Satışta / Tükendi geçişi |
+| `DELETE /api/yonetim/kantin-urunleri/{id}` | Yalnızca `Yonetici` | Ürünü siler |
+
+Menü Excel dosyası ClosedXML ile okunur: A sütunu tarih, B çorba, C ana yemek, D yan yemek, E tatlı, F toplam kalori.
+Tarih olmayan satırlar atlanır. Öğle dosyasındaki "(160 kkal)" ekleri yemeğin kalorisi olarak alınıp addan temizlenir,
+adlar Türkçe kurallarla düzeltilir. Çorbası ya da ana yemeği boş, 80 karakteri aşan ya da tarihi tekrar eden satırlar
+hatalıdır; dosyanın ayı dışında kalan tarihler uyarıyla işaretsiz gelir. Menü ve kantin verisi hazır olarak eklenmez,
+yönetici uygulamadan girer.
+
 ---
 
 ## Mobil Uygulama Kurulumu
@@ -175,6 +199,7 @@ API adresi `mobile/lib/core/constants/api_constants.dart` dosyasındaki `ApiSabi
 | ORM | Entity Framework Core 10 |
 | API Dokümantasyonu | OpenAPI / Swagger |
 | Harita | flutter_map + OpenStreetMap |
+| Excel Okuma | ClosedXML (API), file_picker (mobil) |
 
 ## Veritabanı Tabloları
 
@@ -194,6 +219,8 @@ API adresi `mobile/lib/core/constants/api_constants.dart` dosyasındaki `ApiSabi
 | `Mekanlar` | Derslikler (bir binada birden çok derslik) |
 | `KullaniciDersleri` | Kullanicilar (kullanıcının seçtiği ders kodları) |
 | `Sinavlar` | Derslikler |
+| `YemekMenuleri` | - (tarih ve öğün başına tek kayıt) |
+| `KantinUrunleri` | Mekanlar (bir kantinde birden çok ürün) |
 
 Identity ayrıca `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens` ve `AspNetRoleClaims` tablolarını oluşturur.
 
