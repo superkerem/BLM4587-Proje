@@ -136,10 +136,15 @@ namespace api.Data
             modelBuilder.Entity<Etkinlik>()
                 .HasIndex(e => e.Tarih);
 
-            // Her gün için tek menü olur.
             modelBuilder.Entity<YemekMenusu>()
-                .HasIndex(m => m.Tarih)
+                .HasIndex(m => new { m.Tarih, m.Ogun })
                 .IsUnique();
+
+            modelBuilder.Entity<YemekMenusu>()
+                .Property(m => m.Ogun)
+                .HasConversion<string>()
+                .HasMaxLength(10)
+                .HasDefaultValue(OgunTuru.Ogle);
 
             modelBuilder.Entity<KantinUrunu>()
                 .HasOne(u => u.Mekan)
