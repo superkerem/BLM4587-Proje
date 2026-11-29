@@ -116,4 +116,28 @@ class Dogrulayicilar {
 
   static String? sinavDerslikleri(Set<int>? derslikler) =>
       derslikler == null || derslikler.isEmpty ? 'En az bir derslik seçiniz.' : null;
+
+  static final RegExp _fiyatBicimi = RegExp(r'^\d{1,5}([.,]\d{1,2})?$');
+  static final RegExp _fazlaBasamak = RegExp(r'^\d{1,5}[.,]\d{3,}$');
+
+  static String? kantinSecimi(int? mekanId) => mekanId == null ? 'Kantin seçiniz.' : null;
+
+  static String? kategoriSecimi(Object? kategori) => kategori == null ? 'Kategori seçiniz.' : null;
+
+  static String? urunAdi(String? deger) {
+    final ad = deger?.trim() ?? '';
+    if (ad.isEmpty) return 'Ürün adı zorunludur.';
+    if (ad.length < 2 || ad.length > 80) return 'Ürün adı 2-80 karakter arasında olmalıdır.';
+    return null;
+  }
+
+  static String? fiyat(String? deger) {
+    final metin = deger?.trim() ?? '';
+    if (metin.isEmpty) return 'Fiyat zorunludur.';
+    if (_fazlaBasamak.hasMatch(metin)) return 'Fiyatta virgülden sonra en fazla 2 basamak olabilir.';
+    if (!_fiyatBicimi.hasMatch(metin)) return 'Fiyatı 45 ya da 42,50 biçiminde yazın.';
+    final sayi = double.parse(metin.replaceAll(',', '.'));
+    if (sayi > 10000) return 'Fiyat 0 ile 10000 arasında olmalıdır.';
+    return null;
+  }
 }

@@ -63,6 +63,36 @@ class ApiIstemcisi {
       throw ApiHatasi(0, 'Sunucuya bağlanılamadı (${ApiSabitleri.baseUrl}). API çalışıyor mu?');
     }
 
+    return _yanitiIsle(yanit);
+  }
+
+  Future<dynamic> dosyaGonder(
+    String yol, {
+    required String alanAdi,
+    required String dosyaAdi,
+    required List<int> baytlar,
+    Map<String, String> alanlar = const {},
+  }) async {
+    final istek = http.MultipartRequest('POST', Uri.parse('${ApiSabitleri.baseUrl}$yol'))
+      ..headers['Accept'] = 'application/json'
+      ..fields.addAll(alanlar)
+      ..files.add(http.MultipartFile.fromBytes(alanAdi, baytlar, filename: dosyaAdi));
+    if (token != null) istek.headers['Authorization'] = 'Bearer $token';
+
+    final http.Response yanit;
+    try {
+      final akis = await _client.send(istek).timeout(ApiSabitleri.zamanAsimi);
+      yanit = await http.Response.fromStream(akis).timeout(ApiSabitleri.zamanAsimi);
+    } on TimeoutException {
+      throw const ApiHatasi(0, 'Sunucu yanıt vermedi. Lütfen tekrar deneyin.');
+    } on http.ClientException {
+      throw ApiHatasi(0, 'Sunucuya bağlanılamadı (${ApiSabitleri.baseUrl}). API çalışıyor mu?');
+    }
+
+    return _yanitiIsle(yanit);
+  }
+
+  dynamic _yanitiIsle(http.Response yanit) {
     final icerik = yanit.body.isEmpty ? null : _jsonCoz(yanit.body);
 
     if (yanit.statusCode >= 200 && yanit.statusCode < 300) {
