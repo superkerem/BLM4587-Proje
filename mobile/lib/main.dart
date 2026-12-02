@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'core/tema.dart';
 import 'models/duyuru.dart';
+import 'models/etkinlik.dart';
 import 'models/kayip_esya.dart';
 import 'models/yemekhane.dart';
 import 'screens/ana_sayfa.dart';
@@ -20,6 +21,8 @@ import 'screens/kampus/yemekhane_ekrani.dart';
 import 'screens/kayit_ekrani.dart';
 import 'screens/yonetim/duyuru_form_ekrani.dart';
 import 'screens/yonetim/duyurular_ekrani.dart';
+import 'screens/yonetim/etkinlik_form_ekrani.dart';
+import 'screens/yonetim/etkinlikler_ekrani.dart';
 import 'screens/yonetim/kantin_menusu_ekrani.dart';
 import 'screens/yonetim/kantin_urunu_form_ekrani.dart';
 import 'screens/yonetim/kullanicilar_ekrani.dart';
@@ -81,6 +84,10 @@ class _KampusPortaliAppState extends State<KampusPortaliApp> {
           '/yonetim/duyurular' => const DuyurularEkrani(),
           '/yonetim/duyuru-form' => DuyuruFormEkrani(
               duyuru: ayarlar.arguments is Duyuru ? ayarlar.arguments as Duyuru : null,
+            ),
+          '/yonetim/etkinlikler' => const EtkinlikYonetimiEkrani(),
+          '/yonetim/etkinlik-form' => EtkinlikFormEkrani(
+              etkinlik: ayarlar.arguments is Etkinlik ? ayarlar.arguments as Etkinlik : null,
             ),
           '/yonetim/sinavlar' => const SinavlarEkrani(),
           '/yonetim/sinav-form' => SinavFormEkrani(
