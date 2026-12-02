@@ -104,6 +104,13 @@ class YanMenu extends StatelessWidget {
                     ),
                   if (oturum.yoneticiMi)
                     _MenuBaglantisi(
+                      ikon: Icons.celebration_outlined,
+                      baslik: 'Etkinlik Yönetimi',
+                      aktif: aktifRota.startsWith('/yonetim/etkinlik'),
+                      onTap: () => _git(context, '/yonetim/etkinlikler'),
+                    ),
+                  if (oturum.yoneticiMi)
+                    _MenuBaglantisi(
                       ikon: Icons.event_note_outlined,
                       baslik: 'Sınav Takvimi',
                       aktif: aktifRota.startsWith('/yonetim/sinav'),

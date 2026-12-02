@@ -174,6 +174,12 @@ class _YonetimModulleri extends StatelessWidget {
         rota: '/yonetim/duyurular',
       ),
       _ModulKarti(
+        ikon: Icons.celebration_outlined,
+        baslik: 'Etkinlik Yönetimi',
+        aciklama: 'Topluluk etkinliklerini tarih, saat ve bina bilgisiyle ekleyin.',
+        rota: '/yonetim/etkinlikler',
+      ),
+      _ModulKarti(
         ikon: Icons.event_note_outlined,
         baslik: 'Sınav Takvimi',
         aciklama: 'Sınavların tarihini, saatini ve dersliklerini girin.',
