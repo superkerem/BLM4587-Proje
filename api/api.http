@@ -296,3 +296,53 @@ Authorization: Bearer {{giris.response.body.token}}
 ### Kantin ürününü sil (yalnızca Yonetici)
 DELETE {{api_HostAddress}}/api/yonetim/kantin-urunleri/1
 Authorization: Bearer {{giris.response.body.token}}
+
+### Etkinlikleri listele (yaklasan=true: yaklaşanlar, false: geçmişler, boş: hepsi)
+GET {{api_HostAddress}}/api/etkinlikler?yaklasan=true
+Authorization: Bearer {{giris.response.body.token}}
+
+### Bir topluluğun etkinlikleri (topluluk=Yazılım Topluluğu)
+GET {{api_HostAddress}}/api/etkinlikler?topluluk=Yaz%C4%B1l%C4%B1m%20Toplulu%C4%9Fu
+Authorization: Bearer {{giris.response.body.token}}
+
+### Etkinlik detayı
+GET {{api_HostAddress}}/api/etkinlikler/1
+Authorization: Bearer {{giris.response.body.token}}
+
+### Topluluk listesi (filtre için)
+GET {{api_HostAddress}}/api/etkinlikler/topluluklar
+Authorization: Bearer {{giris.response.body.token}}
+
+### Etkinlik ekle (yalnızca Yonetici; tarih ve saat Türkiye saatiyle)
+POST {{api_HostAddress}}/api/yonetim/etkinlikler
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "baslik": "Flutter Atölyesi",
+  "aciklama": "İlk mobil uygulamamızı birlikte yazıyoruz. Bilgisayarını getirmen yeterli.",
+  "toplulukAdi": "Yazılım Topluluğu",
+  "tarih": "2027-01-08",
+  "saat": "14:00",
+  "konum": "",
+  "mekanId": 2
+}
+
+### Etkinliği güncelle (yalnızca Yonetici)
+PUT {{api_HostAddress}}/api/yonetim/etkinlikler/1
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "baslik": "Yapay Zekâya Giriş Atölyesi",
+  "aciklama": "Python ile ilk makine öğrenmesi modelimizi birlikte kuruyoruz.",
+  "toplulukAdi": "Yazılım Topluluğu",
+  "tarih": "2026-11-18",
+  "saat": "14:30",
+  "konum": "Bilgisayar Mühendisliği Bölümü, Z-12",
+  "mekanId": 2
+}
+
+### Etkinliği sil (yalnızca Yonetici)
+DELETE {{api_HostAddress}}/api/yonetim/etkinlikler/1
+Authorization: Bearer {{giris.response.body.token}}
