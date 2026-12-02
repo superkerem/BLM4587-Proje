@@ -70,5 +70,29 @@
     "tarih": "2026-12-23T14:00:00Z",
     "konum": "Point Cafe",
     "mekanId": 12
+    },
+  {
+    "baslik": "Yeni Yıl Satranç Kupası",
+    "toplulukAdi": "Satranç Kulübü",
+    "aciklama": "Yılın ilk turnuvası: 6 tur, 10+5 tempo. Başlangıç seviyesindeki oyuncular için ayrı grup açılacak.",
+    "tarih": "2027-01-06T11:00:00Z",
+    "konum": "Point Cafe",
+    "mekanId": 12
+  },
+  {
+    "baslik": "Dönem Projeleri Sergisi",
+    "toplulukAdi": "Yazılım Topluluğu",
+    "aciklama": "Bu dönem geliştirilen web ve mobil projeler stantlarda tanıtılıyor. Projeni sergilemek istersen topluluğa yaz.",
+    "tarih": "2027-01-13T10:00:00Z",
+    "konum": "Bilgisayar Mühendisliği Bölümü",
+    "mekanId": 2
+  },
+  {
+    "baslik": "Kış Kampı Tanıtım Toplantısı",
+    "toplulukAdi": "Dağcılık Kulübü",
+    "aciklama": "Şubat tatilindeki kış kampının programı, ekipman listesi ve kayıt bilgileri anlatılacak.",
+    "tarih": "2027-01-20T12:30:00Z",
+    "konum": "Spor Bilimleri Fakültesi",
+    "mekanId": 11
   }
 ]

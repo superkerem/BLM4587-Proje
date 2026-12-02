@@ -35,6 +35,9 @@ class ApiSabitleri {
   static const String yemekhaneBinalari = '/api/yemekhane/binalar';
   static const String yonetimYemekMenuleri = '/api/yonetim/yemek-menuleri';
   static const String yonetimKantinUrunleri = '/api/yonetim/kantin-urunleri';
+  static const String etkinlikler = '/api/etkinlikler';
+  static const String etkinlikTopluluklari = '/api/etkinlikler/topluluklar';
+  static const String yonetimEtkinlikler = '/api/yonetim/etkinlikler';
 
   static const Duration zamanAsimi = Duration(seconds: 15);
 }

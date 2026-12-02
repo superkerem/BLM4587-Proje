@@ -140,4 +140,28 @@ class Dogrulayicilar {
     if (sayi > 10000) return 'Fiyat 0 ile 10000 arasında olmalıdır.';
     return null;
   }
+
+  // EtkinlikIstegi kuralları.
+  static String? etkinlikBaslik(String? deger) {
+    return zorunlu(deger, 'Başlık') ?? uzunluk(deger, 'Başlık', min: 3, max: 150);
+  }
+
+  static String? etkinlikAciklama(String? deger) {
+    return zorunlu(deger, 'Açıklama') ?? uzunluk(deger, 'Açıklama', max: 2000);
+  }
+
+  static String? toplulukAdi(String? deger) {
+    return zorunlu(deger, 'Topluluk adı') ?? uzunluk(deger, 'Topluluk adı', min: 2, max: 100);
+  }
+
+  static String? etkinlikTarihi(DateTime? tarih) => tarih == null ? 'Tarih zorunludur.' : null;
+
+  static String? etkinlikSaati(String? saat) => saat == null ? 'Saat zorunludur.' : null;
+
+  // Bina seçildiyse konum boş bırakılabilir, API binanın adını yazar.
+  static String? etkinlikKonumu(String? konum, int? mekanId) {
+    final metin = konum?.trim() ?? '';
+    if (metin.isEmpty && mekanId == null) return 'Konum yazın ya da haritadan bir bina seçin.';
+    return uzunluk(metin, 'Konum', max: 150);
+  }
 }
