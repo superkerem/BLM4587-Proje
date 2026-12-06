@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../core/moduller.dart';
 import '../core/tema.dart';
 import '../models/duyuru.dart';
+import '../models/etkinlik.dart';
 import '../services/duyuru_servisi.dart';
+import '../services/etkinlik_servisi.dart';
 import '../services/oturum_servisi.dart';
+import '../widgets/etkinlik_satiri.dart';
 import '../widgets/panel_ogeleri.dart';
 import '../widgets/yan_menu.dart';
 
@@ -17,13 +20,23 @@ class AnaSayfa extends StatefulWidget {
 
 class _AnaSayfaState extends State<AnaSayfa> {
   late Future<List<Duyuru>> _duyurular = DuyuruServisi.listele();
+  late Future<List<Etkinlik>> _etkinlikler = EtkinlikServisi.listele(yaklasan: true);
 
   Future<void> _yenile() async {
     final yeni = DuyuruServisi.listele();
+    final yeniEtkinlikler = EtkinlikServisi.listele(yaklasan: true);
     setState(() {
       _duyurular = yeni;
+      _etkinlikler = yeniEtkinlikler;
     });
-    await yeni.catchError((_) => <Duyuru>[]);
+    await Future.wait([
+      yeni.catchError((_) => <Duyuru>[]),
+      yeniEtkinlikler.catchError((_) => <Etkinlik>[]),
+    ]);
+  }
+
+  void _etkinlikDetayinaGit(Etkinlik etkinlik) {
+    Navigator.pushNamed(context, '/kampus/etkinlikler/detay', arguments: etkinlik);
   }
 
   @override
@@ -49,12 +62,57 @@ class _AnaSayfaState extends State<AnaSayfa> {
               const BolumBasligi('Kampüs Modülleri'),
               _ModulKartlari(genislik: kisitlar.maxWidth - 32),
               const SizedBox(height: 28),
+              _EtkinlikBasligi(onTumunuGor: () => Navigator.pushNamed(context, '/kampus/etkinlikler')),
+              _etkinlikBolumu(),
+              const SizedBox(height: 28),
               const BolumBasligi('Duyurular'),
               _duyuruBolumu(),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _etkinlikBolumu() {
+    return FutureBuilder<List<Etkinlik>>(
+      future: _etkinlikler,
+      builder: (context, durum) {
+        if (durum.connectionState != ConnectionState.done) {
+          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+        }
+
+        if (durum.hasError) {
+          return BosDurum(
+            ikon: Icons.cloud_off,
+            baslik: 'Etkinlikler yüklenemedi',
+            aciklama: durum.error.toString(),
+            dugmeMetni: 'Tekrar Dene',
+            dugmeyeBasilinca: _yenile,
+          );
+        }
+
+        final etkinlikler = durum.data!.take(3).toList();
+        if (etkinlikler.isEmpty) {
+          return const BosDurum(
+            ikon: Icons.event_available_outlined,
+            baslik: 'Yaklaşan etkinlik yok',
+            aciklama: 'Topluluklar etkinlik paylaştığında en yakın üçü burada görünecek.',
+          );
+        }
+
+        return PanelKart(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var i = 0; i < etkinlikler.length; i++) ...[
+                if (i > 0) const Divider(),
+                EtkinlikSatiri(etkinlik: etkinlikler[i], onTap: () => _etkinlikDetayinaGit(etkinlikler[i])),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -281,6 +339,30 @@ class _DuyuruSatiri extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EtkinlikBasligi extends StatelessWidget {
+  const _EtkinlikBasligi({required this.onTumunuGor});
+
+  final VoidCallback onTumunuGor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'Yaklaşan Etkinlikler',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Renkler.yazi),
+            ),
+          ),
+          TextButton(onPressed: onTumunuGor, child: const Text('Tümünü gör')),
         ],
       ),
     );
