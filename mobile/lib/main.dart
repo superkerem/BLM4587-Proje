@@ -11,6 +11,7 @@ import 'screens/ana_sayfa.dart';
 import 'screens/erisim_engellendi_ekrani.dart';
 import 'screens/giris_ekrani.dart';
 import 'screens/kampus/derslik_bul_ekrani.dart';
+import 'screens/kampus/etkinlik_detay_ekrani.dart';
 import 'screens/kampus/etkinlikler_ekrani.dart';
 import 'screens/kampus/harita_ekrani.dart';
 import 'screens/kampus/kayip_esya_detay_ekrani.dart';
@@ -112,6 +113,10 @@ class _KampusPortaliAppState extends State<KampusPortaliApp> {
           '/kampus/kutuphane' => const KutuphaneEkrani(),
           '/kampus/yemekhane' => const YemekhaneEkrani(),
           '/kampus/etkinlikler' => const EtkinliklerEkrani(),
+          '/kampus/etkinlikler/detay' => switch (ayarlar.arguments) {
+              final Etkinlik etkinlik => EtkinlikDetayEkrani(etkinlik: etkinlik),
+              _ => const EtkinliklerEkrani(),
+            },
           '/kampus/kayip-esya' => const KayipEsyaEkrani(),
           '/kampus/kayip-esya/detay' => switch (ayarlar.arguments) {
               final KayipEsya esya => KayipEsyaDetayEkrani(esya: esya),
