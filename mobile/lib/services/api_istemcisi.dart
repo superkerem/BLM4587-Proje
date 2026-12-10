@@ -5,16 +5,26 @@ import 'package:http/http.dart' as http;
 
 import '../core/constants/api_constants.dart';
 
+// Hatanın nereden kaynaklandığı: ekranlar buna göre simge ve mesaj gösterir.
+enum HataTuru { sunucu, internetYok, sunucuKapali, zamanAsimi }
+
 // API'nin döndürdüğü { mesaj, hatalar } biçimindeki hata.
 class ApiHatasi implements Exception {
   final int durumKodu;
   final String mesaj;
   final Map<String, String> alanHatalari;
+  final HataTuru tur;
 
-  const ApiHatasi(this.durumKodu, this.mesaj, [this.alanHatalari = const {}]);
+  const ApiHatasi(this.durumKodu, this.mesaj, [this.alanHatalari = const {}]) : tur = HataTuru.sunucu;
+
+  // Sunucuya hiç ulaşılamadığında (durum kodu yok).
+  const ApiHatasi.baglanti(this.tur, this.mesaj)
+      : durumKodu = 0,
+        alanHatalari = const {};
 
   bool get yetkisiz => durumKodu == 401;
   bool get erisimEngellendi => durumKodu == 403;
+  bool get baglantiHatasi => tur != HataTuru.sunucu;
 
   @override
   String toString() => mesaj;
@@ -58,9 +68,9 @@ class ApiIstemcisi {
       };
       yanit = await istek.timeout(ApiSabitleri.zamanAsimi);
     } on TimeoutException {
-      throw const ApiHatasi(0, 'Sunucu yanıt vermedi. Lütfen tekrar deneyin.');
-    } on http.ClientException {
-      throw ApiHatasi(0, 'Sunucuya bağlanılamadı (${ApiSabitleri.baseUrl}). API çalışıyor mu?');
+      throw _zamanAsimiHatasi;
+    } on http.ClientException catch (hata) {
+      throw _baglantiHatasi(hata);
     }
 
     return _yanitiIsle(yanit);
@@ -84,12 +94,35 @@ class ApiIstemcisi {
       final akis = await _client.send(istek).timeout(ApiSabitleri.zamanAsimi);
       yanit = await http.Response.fromStream(akis).timeout(ApiSabitleri.zamanAsimi);
     } on TimeoutException {
-      throw const ApiHatasi(0, 'Sunucu yanıt vermedi. Lütfen tekrar deneyin.');
-    } on http.ClientException {
-      throw ApiHatasi(0, 'Sunucuya bağlanılamadı (${ApiSabitleri.baseUrl}). API çalışıyor mu?');
+      throw _zamanAsimiHatasi;
+    } on http.ClientException catch (hata) {
+      throw _baglantiHatasi(hata);
     }
 
     return _yanitiIsle(yanit);
+  }
+
+  static const _zamanAsimiHatasi = ApiHatasi.baglanti(
+    HataTuru.zamanAsimi,
+    'Sunucu zamanında yanıt vermedi. Bağlantınızı kontrol edip tekrar deneyin.',
+  );
+
+  // Bağlantı hatasının metninden internetin mi yoksa sunucunun mu sorunlu olduğu anlaşılır.
+  ApiHatasi _baglantiHatasi(http.ClientException hata) {
+    final metin = hata.message.toLowerCase();
+    const internetIsaretleri = ['failed host lookup', 'network is unreachable', 'no address associated', 'no route to host'];
+
+    if (internetIsaretleri.any(metin.contains)) {
+      return const ApiHatasi.baglanti(
+        HataTuru.internetYok,
+        'İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.',
+      );
+    }
+
+    return const ApiHatasi.baglanti(
+      HataTuru.sunucuKapali,
+      'Sunucuya ulaşılamıyor. Sunucu kapalı olabilir, biraz sonra tekrar deneyin.',
+    );
   }
 
   dynamic _yanitiIsle(http.Response yanit) {

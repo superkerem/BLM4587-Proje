@@ -9,7 +9,7 @@ import 'api_istemcisi.dart';
 
 class OturumServisi extends ChangeNotifier {
   OturumServisi._() {
-    api.oturumSonlandi = () => cikisYap();
+    api.oturumSonlandi = _oturumSuresiDoldu;
   }
 
   static final OturumServisi ornek = OturumServisi._();
@@ -25,6 +25,16 @@ class OturumServisi extends ChangeNotifier {
 
   bool get girisYapildi => _kullanici != null && api.token != null;
   bool get yoneticiMi => _kullanici?.yoneticiMi ?? false;
+
+  // Oturum kullanıcı istemeden kapandıysa (401) giriş ekranında gösterilecek mesaj.
+  String? _cikisMesaji;
+
+  // Mesaj bir kez okunur, sonra silinir.
+  String? cikisMesajiniAl() {
+    final mesaj = _cikisMesaji;
+    _cikisMesaji = null;
+    return mesaj;
+  }
 
   // Uygulama açılışında: "Beni Hatırla" ile kaydedilmiş oturum varsa cihazdan okunur.
   Future<void> oturumuYukle() async {
@@ -45,8 +55,9 @@ class OturumServisi extends ChangeNotifier {
       await _depo.write(key: _kullaniciAnahtari, value: jsonEncode(_kullanici!.toJson()));
       notifyListeners();
     } on ApiHatasi catch (hata) {
-      // 401: süresi dolmuş token. Sunucuya ulaşılamadıysa son bilinen kullanıcıyla devam edilir.
-      if (hata.yetkisiz) await cikisYap();
+      // 401'de api istemcisi oturumu zaten kapatır.
+      // Sunucuya ulaşılamadıysa son bilinen kullanıcıyla devam edilir.
+      if (hata.yetkisiz && api.token != null) await cikisYap();
     }
   }
 
@@ -77,6 +88,13 @@ class OturumServisi extends ChangeNotifier {
     }) as Map<String, dynamic>;
 
     await _oturumuBaslat(json, kalici: false);
+  }
+
+  // Herhangi bir istekte 401 gelirse: token'ın süresi dolmuş ya da geçersiz.
+  Future<void> _oturumSuresiDoldu() async {
+    if (api.token == null) return;
+    _cikisMesaji = 'Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.';
+    await cikisYap();
   }
 
   // JWT sunucuda saklanmadığı için çıkış, token'ı cihazdan silmek demektir.
