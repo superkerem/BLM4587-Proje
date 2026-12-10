@@ -56,6 +56,7 @@ namespace api.Controllers
             var dolular = await DoluMasalarAsync(araligBasi, araligSonu);
             var masalar = await _context.KutuphaneMasalari
                 .AsNoTracking()
+                .Where(m => m.AktifMi)
                 .OrderBy(m => m.Kat)
                 .ThenBy(m => m.MasaNo)
                 .ToListAsync();
@@ -73,6 +74,7 @@ namespace api.Controllers
 
             var masalar = await _context.KutuphaneMasalari
                 .AsNoTracking()
+                .Where(m => m.AktifMi)
                 .Select(m => new { m.Id, m.Kat })
                 .ToListAsync();
 
@@ -149,6 +151,11 @@ namespace api.Controllers
             if (masa == null)
             {
                 return BadRequest(HataYaniti.Alan("masaId", "Seçilen masa bulunamadı."));
+            }
+
+            if (!masa.AktifMi)
+            {
+                return BadRequest(HataYaniti.Alan("masaId", "Bu masa şu an kullanıma kapalı."));
             }
 
             var yeniBaslangic = KutuphaneKurallari.Utc(tarih, KutuphaneKurallari.Dakika(baslangic));
