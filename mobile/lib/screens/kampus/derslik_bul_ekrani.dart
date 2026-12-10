@@ -11,6 +11,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/kampus_servisi.dart';
 import '../../services/oturum_servisi.dart';
 import '../../services/sinav_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 import '../../widgets/sinav_satiri.dart';
 import 'ders_secim_sayfasi.dart';
@@ -32,7 +33,7 @@ class _DerslikBulEkraniState extends State<DerslikBulEkrani> {
   List<Sinav> _sinavlar = [];
   bool _yukleniyor = true;
   bool _kaydediliyor = false;
-  String? _hata;
+  Object? _hata;
   DateTime _simdi = TurkiyeSaati.simdi();
   Timer? _zamanlayici;
 
@@ -71,7 +72,7 @@ class _DerslikBulEkraniState extends State<DerslikBulEkrani> {
     } catch (hata) {
       if (!mounted) return;
       setState(() {
-        _hata = hata.toString();
+        _hata = hata;
         _yukleniyor = false;
       });
     }
@@ -134,19 +135,17 @@ class _DerslikBulEkraniState extends State<DerslikBulEkrani> {
   }
 
   Widget _govde() {
-    if (_yukleniyor) return const Center(child: CircularProgressIndicator());
+    if (_yukleniyor) return const YukleniyorGostergesi();
 
     final program = _program;
     if (_hata != null || program == null) {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          BosDurum(
-            ikon: Icons.cloud_off,
+          HataDurumu(
+            hata: _hata ?? const ApiHatasi(0, 'Ders programı alınamadı.'),
             baslik: 'Ders programı yüklenemedi',
-            aciklama: _hata ?? '',
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yukle,
+            tekrarDene: _yukle,
           ),
         ],
       );

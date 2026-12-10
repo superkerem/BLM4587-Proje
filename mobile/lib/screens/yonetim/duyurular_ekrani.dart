@@ -4,6 +4,7 @@ import '../../core/tema.dart';
 import '../../models/duyuru.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/duyuru_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
 class DuyurularEkrani extends StatefulWidget {
@@ -102,17 +103,11 @@ class _DuyurularEkraniState extends State<DuyurularEkrani> {
       future: _duyurular,
       builder: (context, durum) {
         if (durum.connectionState != ConnectionState.done) {
-          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+          return const YukleniyorKarti();
         }
 
         if (durum.hasError) {
-          return BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Duyurular yüklenemedi',
-            aciklama: durum.error.toString(),
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yenile,
-          );
+          return HataDurumu(hata: durum.error!, baslik: 'Duyurular yüklenemedi', tekrarDene: _yenile);
         }
 
         final duyurular = durum.data!;

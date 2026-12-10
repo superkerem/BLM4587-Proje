@@ -4,6 +4,7 @@ import '../../core/tema.dart';
 import '../../models/sinav.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/sinav_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 import '../../widgets/sinav_satiri.dart';
 
@@ -104,17 +105,11 @@ class _SinavlarEkraniState extends State<SinavlarEkrani> {
       future: _sinavlar,
       builder: (context, durum) {
         if (durum.connectionState != ConnectionState.done) {
-          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+          return const YukleniyorKarti();
         }
 
         if (durum.hasError) {
-          return BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Sınavlar yüklenemedi',
-            aciklama: durum.error.toString(),
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yenile,
-          );
+          return HataDurumu(hata: durum.error!, baslik: 'Sınavlar yüklenemedi', tekrarDene: _yenile);
         }
 
         final sinavlar = durum.data!;

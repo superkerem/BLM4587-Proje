@@ -4,6 +4,7 @@ import '../../core/tema.dart';
 import '../../models/etkinlik.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/etkinlik_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
 // Yönetici için etkinlik listesi: yaklaşan ve geçmiş etkinlikler, ekleme, düzenleme ve silme.
@@ -117,17 +118,11 @@ class _EtkinlikYonetimiEkraniState extends State<EtkinlikYonetimiEkrani> {
       future: _etkinlikler,
       builder: (context, durum) {
         if (durum.connectionState != ConnectionState.done) {
-          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+          return const YukleniyorKarti();
         }
 
         if (durum.hasError) {
-          return BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Etkinlikler yüklenemedi',
-            aciklama: durum.error.toString(),
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yenile,
-          );
+          return HataDurumu(hata: durum.error!, baslik: 'Etkinlikler yüklenemedi', tekrarDene: _yenile);
         }
 
         // API hepsini tarihe göre sıralı döndürür; geçmişleri en yeniden eskiye gösteriyoruz.

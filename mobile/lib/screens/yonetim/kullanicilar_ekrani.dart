@@ -6,6 +6,7 @@ import '../../core/tema.dart';
 import '../../models/kullanici.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/oturum_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 import '../erisim_engellendi_ekrani.dart';
 
@@ -72,17 +73,11 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
 
   Widget _icerik(AsyncSnapshot<List<Kullanici>> durum) {
     if (durum.connectionState != ConnectionState.done) {
-      return const PanelKart(child: Center(child: CircularProgressIndicator()));
+      return const YukleniyorKarti();
     }
 
     if (durum.hasError) {
-      return BosDurum(
-        ikon: Icons.cloud_off,
-        baslik: 'Kullanıcılar yüklenemedi',
-        aciklama: durum.error.toString(),
-        dugmeMetni: 'Tekrar Dene',
-        dugmeyeBasilinca: _yenile,
-      );
+      return HataDurumu(hata: durum.error!, baslik: 'Kullanıcılar yüklenemedi', tekrarDene: _yenile);
     }
 
     final kullanicilar = durum.data!;

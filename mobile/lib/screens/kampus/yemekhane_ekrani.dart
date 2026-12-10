@@ -5,6 +5,7 @@ import '../../core/tema.dart';
 import '../../core/turkiye_saati.dart';
 import '../../models/yemekhane.dart';
 import '../../services/yemekhane_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
 DateTime _gunBasi(DateTime t) => DateTime(t.year, t.month, t.day);
@@ -166,16 +167,10 @@ class _MenuSekmesiState extends State<_MenuSekmesi> with AutomaticKeepAliveClien
             future: _menuler,
             builder: (context, durum) {
               if (durum.connectionState != ConnectionState.done) {
-                return const PanelKart(child: Center(child: CircularProgressIndicator()));
+                return const YukleniyorKarti();
               }
               if (durum.hasError) {
-                return BosDurum(
-                  ikon: Icons.cloud_off,
-                  baslik: 'Menü yüklenemedi',
-                  aciklama: durum.error.toString(),
-                  dugmeMetni: 'Tekrar Dene',
-                  dugmeyeBasilinca: _yenile,
-                );
+                return HataDurumu(hata: durum.error!, baslik: 'Menü yüklenemedi', tekrarDene: _yenile);
               }
 
               final menu = durum.data!.where((m) => _ayniGun(m.tarih, _seciliGun)).firstOrNull;
@@ -350,15 +345,9 @@ class _KantinSekmesiState extends State<_KantinSekmesi> with AutomaticKeepAliveC
         builder: (context, durum) {
           final Widget icerik;
           if (durum.connectionState != ConnectionState.done) {
-            icerik = const PanelKart(child: Center(child: CircularProgressIndicator()));
+            icerik = const YukleniyorKarti();
           } else if (durum.hasError) {
-            icerik = BosDurum(
-              ikon: Icons.cloud_off,
-              baslik: 'Kantinler yüklenemedi',
-              aciklama: durum.error.toString(),
-              dugmeMetni: 'Tekrar Dene',
-              dugmeyeBasilinca: _yenile,
-            );
+            icerik = HataDurumu(hata: durum.error!, baslik: 'Kantinler yüklenemedi', tekrarDene: _yenile);
           } else if (durum.data!.isEmpty) {
             icerik = const BosDurum(
               ikon: Icons.storefront,
