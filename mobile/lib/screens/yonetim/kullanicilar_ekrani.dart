@@ -8,6 +8,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/oturum_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/rol_degistir_dugmesi.dart';
 import '../erisim_engellendi_ekrani.dart';
 
 class KullanicilarEkrani extends StatefulWidget {
@@ -95,7 +96,7 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
         children: [
           for (var i = 0; i < kullanicilar.length; i++) ...[
             if (i > 0) const Divider(),
-            _KullaniciSatiri(kullanici: kullanicilar[i]),
+            _KullaniciSatiri(kullanici: kullanicilar[i], rolDegisti: _yenile),
           ],
         ],
       ),
@@ -104,9 +105,10 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
 }
 
 class _KullaniciSatiri extends StatelessWidget {
-  const _KullaniciSatiri({required this.kullanici});
+  const _KullaniciSatiri({required this.kullanici, required this.rolDegisti});
 
   final Kullanici kullanici;
+  final VoidCallback rolDegisti;
 
   @override
   Widget build(BuildContext context) {
@@ -150,6 +152,7 @@ class _KullaniciSatiri extends StatelessWidget {
                 rol == Roller.yonetici ? Rozet.yonetici(metin: rol) : Rozet.kullanici(metin: rol),
             ],
           ),
+          RolDegistirDugmesi(kullanici: k, degisti: rolDegisti),
         ],
       ),
     );
