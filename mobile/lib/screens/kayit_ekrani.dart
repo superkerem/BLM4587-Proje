@@ -172,8 +172,10 @@ class _KayitEkraniState extends State<KayitEkrani> {
             const SizedBox(height: 24),
             AnaButon(metin: 'Kayıt Ol', yukleniyor: _yukleniyor, onPressed: _kayitOl),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Dar ekranlarda taşmasın diye Row yerine Wrap: sığmazsa düğme alt satıra geçer.
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 const Text('Zaten hesabınız var mı?', style: TextStyle(color: Renkler.yaziSoluk)),
                 TextButton(
