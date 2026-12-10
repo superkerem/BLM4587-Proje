@@ -6,7 +6,9 @@ import '../../core/tema.dart';
 import '../../models/kullanici.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/oturum_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/rol_degistir_dugmesi.dart';
 import '../erisim_engellendi_ekrani.dart';
 
 class KullanicilarEkrani extends StatefulWidget {
@@ -72,17 +74,11 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
 
   Widget _icerik(AsyncSnapshot<List<Kullanici>> durum) {
     if (durum.connectionState != ConnectionState.done) {
-      return const PanelKart(child: Center(child: CircularProgressIndicator()));
+      return const YukleniyorKarti();
     }
 
     if (durum.hasError) {
-      return BosDurum(
-        ikon: Icons.cloud_off,
-        baslik: 'Kullanıcılar yüklenemedi',
-        aciklama: durum.error.toString(),
-        dugmeMetni: 'Tekrar Dene',
-        dugmeyeBasilinca: _yenile,
-      );
+      return HataDurumu(hata: durum.error!, baslik: 'Kullanıcılar yüklenemedi', tekrarDene: _yenile);
     }
 
     final kullanicilar = durum.data!;
@@ -100,7 +96,7 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
         children: [
           for (var i = 0; i < kullanicilar.length; i++) ...[
             if (i > 0) const Divider(),
-            _KullaniciSatiri(kullanici: kullanicilar[i]),
+            _KullaniciSatiri(kullanici: kullanicilar[i], rolDegisti: _yenile),
           ],
         ],
       ),
@@ -109,9 +105,10 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
 }
 
 class _KullaniciSatiri extends StatelessWidget {
-  const _KullaniciSatiri({required this.kullanici});
+  const _KullaniciSatiri({required this.kullanici, required this.rolDegisti});
 
   final Kullanici kullanici;
+  final VoidCallback rolDegisti;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +152,7 @@ class _KullaniciSatiri extends StatelessWidget {
                 rol == Roller.yonetici ? Rozet.yonetici(metin: rol) : Rozet.kullanici(metin: rol),
             ],
           ),
+          RolDegistirDugmesi(kullanici: k, degisti: rolDegisti),
         ],
       ),
     );

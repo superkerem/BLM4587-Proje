@@ -18,6 +18,7 @@ class ApiSabitleri {
   static const String giris = '/api/hesap/giris';
   static const String ben = '/api/hesap/ben';
   static const String yonetimKullanicilar = '/api/yonetim/kullanicilar';
+  static String kullaniciRolu(int id) => '/api/yonetim/kullanicilar/$id/rol';
   static const String duyurular = '/api/duyurular';
   static const String kayipEsyalar = '/api/kayip-esyalar';
   static const String mekanlar = '/api/mekanlar';

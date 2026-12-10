@@ -48,6 +48,7 @@ class KampusPortaliApp extends StatefulWidget {
 
 class _KampusPortaliAppState extends State<KampusPortaliApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
+  final _mesajKey = GlobalKey<ScaffoldMessengerState>();
   final _oturum = OturumServisi.ornek;
   late bool _girisYapildi = _oturum.girisYapildi;
 
@@ -67,6 +68,14 @@ class _KampusPortaliAppState extends State<KampusPortaliApp> {
     if (_girisYapildi != _oturum.girisYapildi) {
       _girisYapildi = _oturum.girisYapildi;
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    }
+
+    // 401 ile oturum kapandıysa kullanıcıya neden giriş ekranına döndüğü söylenir.
+    final mesaj = _oturum.cikisMesajiniAl();
+    if (mesaj != null) {
+      _mesajKey.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(mesaj), behavior: SnackBarBehavior.floating));
     }
   }
 
@@ -145,6 +154,7 @@ class _KampusPortaliAppState extends State<KampusPortaliApp> {
       title: 'AÜ Hub Mobil',
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: _mesajKey,
       theme: Tema.acik,
       home: ListenableBuilder(
         listenable: _oturum,

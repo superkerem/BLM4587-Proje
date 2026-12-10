@@ -7,6 +7,7 @@ import '../models/etkinlik.dart';
 import '../services/duyuru_servisi.dart';
 import '../services/etkinlik_servisi.dart';
 import '../services/oturum_servisi.dart';
+import '../widgets/durum_ogeleri.dart';
 import '../widgets/etkinlik_satiri.dart';
 import '../widgets/panel_ogeleri.dart';
 import '../widgets/yan_menu.dart';
@@ -79,17 +80,11 @@ class _AnaSayfaState extends State<AnaSayfa> {
       future: _etkinlikler,
       builder: (context, durum) {
         if (durum.connectionState != ConnectionState.done) {
-          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+          return const YukleniyorKarti();
         }
 
         if (durum.hasError) {
-          return BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Etkinlikler yüklenemedi',
-            aciklama: durum.error.toString(),
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yenile,
-          );
+          return HataDurumu(hata: durum.error!, baslik: 'Etkinlikler yüklenemedi', tekrarDene: _yenile);
         }
 
         final etkinlikler = durum.data!.take(3).toList();
@@ -121,17 +116,11 @@ class _AnaSayfaState extends State<AnaSayfa> {
       future: _duyurular,
       builder: (context, durum) {
         if (durum.connectionState != ConnectionState.done) {
-          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+          return const YukleniyorKarti();
         }
 
         if (durum.hasError) {
-          return BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Duyurular yüklenemedi',
-            aciklama: durum.error.toString(),
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yenile,
-          );
+          return HataDurumu(hata: durum.error!, baslik: 'Duyurular yüklenemedi', tekrarDene: _yenile);
         }
 
         final duyurular = durum.data!;

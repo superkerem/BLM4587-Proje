@@ -107,40 +107,45 @@ class GirisDuzeni extends StatelessWidget {
                         ),
                       const _Marka(),
                       const SizedBox(height: 24),
-                      Container(
-                        clipBehavior: Clip.antiAlias,
+                      // Kartın zemini Material: içindeki ListTile'ların (Beni Hatırla) tıklama efekti
+                      // bu zemine çizilir. Renkli bir Container kullanılırsa efekt görünmez ve uyarı verir.
+                      DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Renkler.yuzey,
                           borderRadius: BorderRadius.circular(Tema.kose),
                           boxShadow: const [
                             BoxShadow(color: Color(0x140F2346), blurRadius: 24, offset: Offset(0, 8)),
                           ],
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Container(height: 4, color: Renkler.vurgu),
-                            Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    baslik,
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w600,
-                                      color: Renkler.yazi,
+                        child: Material(
+                          color: Renkler.yuzey,
+                          borderRadius: BorderRadius.circular(Tema.kose),
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Container(height: 4, color: Renkler.vurgu),
+                              Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      baslik,
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w600,
+                                        color: Renkler.yazi,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(altBaslik, style: const TextStyle(color: Renkler.yaziSoluk)),
-                                  const SizedBox(height: 20),
-                                  child,
-                                ],
+                                    const SizedBox(height: 4),
+                                    Text(altBaslik, style: const TextStyle(color: Renkler.yaziSoluk)),
+                                    const SizedBox(height: 20),
+                                    child,
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),

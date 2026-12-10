@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/moduller.dart';
 import '../../models/etkinlik.dart';
 import '../../services/etkinlik_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/etkinlik_satiri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
@@ -113,17 +114,11 @@ class _EtkinliklerEkraniState extends State<EtkinliklerEkrani> {
       future: _etkinlikler,
       builder: (context, durum) {
         if (durum.connectionState != ConnectionState.done) {
-          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+          return const YukleniyorKarti();
         }
 
         if (durum.hasError) {
-          return BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Etkinlikler yüklenemedi',
-            aciklama: durum.error.toString(),
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yenile,
-          );
+          return HataDurumu(hata: durum.error!, baslik: 'Etkinlikler yüklenemedi', tekrarDene: _yenile);
         }
 
         final etkinlikler = durum.data!;

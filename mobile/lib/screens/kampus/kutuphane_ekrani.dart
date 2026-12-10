@@ -7,6 +7,7 @@ import '../../core/turkiye_saati.dart';
 import '../../models/kutuphane.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/kutuphane_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
@@ -23,7 +24,7 @@ class _KutuphaneEkraniState extends State<KutuphaneEkrani> {
   KutuphaneDolulugu? _doluluk;
   List<Rezervasyon> _rezervasyonlar = [];
   bool _yukleniyor = true;
-  String? _hata;
+  Object? _hata;
 
   late DateTime _gun = KutuphaneKurallari.bugun(_simdi);
   int? _baslangic;
@@ -64,7 +65,7 @@ class _KutuphaneEkraniState extends State<KutuphaneEkrani> {
     } catch (hata) {
       if (!mounted) return;
       setState(() {
-        _hata = hata.toString();
+        _hata = hata;
         _yukleniyor = false;
       });
     }
@@ -249,19 +250,13 @@ class _KutuphaneEkraniState extends State<KutuphaneEkrani> {
   }
 
   Widget _govde() {
-    if (_yukleniyor) return const Center(child: CircularProgressIndicator());
+    if (_yukleniyor) return const YukleniyorGostergesi();
 
     if (_hata != null) {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Kütüphane bilgileri yüklenemedi',
-            aciklama: _hata!,
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yukle,
-          ),
+          HataDurumu(hata: _hata!, baslik: 'Kütüphane bilgileri yüklenemedi', tekrarDene: _yukle),
         ],
       );
     }
@@ -383,7 +378,7 @@ class _KutuphaneEkraniState extends State<KutuphaneEkrani> {
     if (_baslangic == null || _sure == null) return const SizedBox.shrink();
 
     if (_masalarYukleniyor && _masalar.isEmpty) {
-      return const PanelKart(child: Center(child: CircularProgressIndicator()));
+      return const YukleniyorKarti();
     }
 
     if (_masaHatasi != null) return HataKutusu(mesaj: _masaHatasi!);

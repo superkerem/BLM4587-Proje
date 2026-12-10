@@ -22,6 +22,10 @@ namespace api.Models
         [Display(Name = "Priz Var mı?")]
         public bool PrizVarMi { get; set; }
 
+        // Kapalı masalar (bozuk, tadilatta vb.) öğrencilere gösterilmez ve ayrılamaz.
+        [Display(Name = "Kullanımda mı?")]
+        public bool AktifMi { get; set; } = true;
+
         public ICollection<KutuphaneRezervasyonu> Rezervasyonlar { get; set; } = new List<KutuphaneRezervasyonu>();
     }
 }

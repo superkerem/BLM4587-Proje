@@ -4,6 +4,7 @@ import '../../core/tema.dart';
 import '../../models/yemekhane.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/yemekhane_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
 class KantinMenusuEkrani extends StatefulWidget {
@@ -117,16 +118,10 @@ class _KantinMenusuEkraniState extends State<KantinMenusuEkrani> {
 
   Widget _icerik(AsyncSnapshot<List<Kantin>> durum, List<Kantin> kantinler, Kantin? secili) {
     if (durum.connectionState != ConnectionState.done) {
-      return const PanelKart(child: Center(child: CircularProgressIndicator()));
+      return const YukleniyorKarti();
     }
     if (durum.hasError) {
-      return BosDurum(
-        ikon: Icons.cloud_off,
-        baslik: 'Kantinler yüklenemedi',
-        aciklama: durum.error.toString(),
-        dugmeMetni: 'Tekrar Dene',
-        dugmeyeBasilinca: _yenile,
-      );
+      return HataDurumu(hata: durum.error!, baslik: 'Kantinler yüklenemedi', tekrarDene: _yenile);
     }
     if (secili == null) {
       return const BosDurum(

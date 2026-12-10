@@ -5,6 +5,7 @@ import '../../core/tema.dart';
 import '../../models/yemekhane.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/yemekhane_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
@@ -313,16 +314,10 @@ class _YemekMenusuEkraniState extends State<YemekMenusuEkrani> {
       future: _yukluMenuler,
       builder: (context, durum) {
         if (durum.connectionState != ConnectionState.done) {
-          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+          return const YukleniyorKarti();
         }
         if (durum.hasError) {
-          return BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Menüler yüklenemedi',
-            aciklama: durum.error.toString(),
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _ozetiYenile,
-          );
+          return HataDurumu(hata: durum.error!, baslik: 'Menüler yüklenemedi', tekrarDene: _ozetiYenile);
         }
         final ozetler = durum.data!;
         if (ozetler.isEmpty) {

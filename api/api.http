@@ -346,3 +346,99 @@ Content-Type: application/json
 ### Etkinliği sil (yalnızca Yonetici)
 DELETE {{api_HostAddress}}/api/yonetim/etkinlikler/1
 Authorization: Bearer {{giris.response.body.token}}
+
+### ---------------------------------------------------------------
+### Rol değiştirme ve yetki (401 / 403) testleri
+### Önce yukarıdaki "Giriş yap" isteğini YÖNETİCİ hesabıyla çalıştırın
+### (e-posta ve şifre user-secrets'taki YoneticiHesabi ayarındadır),
+### öğrenci denemeleri için de aşağıdaki "Öğrenci girişi" isteğini çalıştırın.
+### ---------------------------------------------------------------
+
+### Öğrenci girişi (Kayıt ol isteğindeki hesap)
+# @name ogrenci
+POST {{api_HostAddress}}/api/hesap/giris
+Content-Type: application/json
+
+{
+  "kullaniciAdiVeyaEmail": "22290001",
+  "sifre": "sifre1234"
+}
+
+### Kullanıcıyı yönetici yap (yalnızca Yonetici; id: kullanıcılar listesindeki id)
+PUT {{api_HostAddress}}/api/yonetim/kullanicilar/2/rol
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "rol": "Yonetici"
+}
+
+### Kullanıcıyı tekrar normal kullanıcı yap
+PUT {{api_HostAddress}}/api/yonetim/kullanicilar/2/rol
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "rol": "Kullanici"
+}
+
+### Yönetici kendi yetkisini kaldıramaz (400 beklenir)
+PUT {{api_HostAddress}}/api/yonetim/kullanicilar/{{giris.response.body.kullanici.id}}/rol
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "rol": "Kullanici"
+}
+
+### Geçersiz rol (400 beklenir)
+PUT {{api_HostAddress}}/api/yonetim/kullanicilar/2/rol
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "rol": "Admin"
+}
+
+### 401: token olmadan korumalı uç nokta
+GET {{api_HostAddress}}/api/yonetim/kullanicilar
+
+### 401: geçersiz token
+GET {{api_HostAddress}}/api/hesap/ben
+Authorization: Bearer gecersiz.token.degeri
+
+### 403: öğrenci kullanıcı listesini göremez
+GET {{api_HostAddress}}/api/yonetim/kullanicilar
+Authorization: Bearer {{ogrenci.response.body.token}}
+
+### 403: öğrenci kendini yönetici yapamaz
+PUT {{api_HostAddress}}/api/yonetim/kullanicilar/{{ogrenci.response.body.kullanici.id}}/rol
+Authorization: Bearer {{ogrenci.response.body.token}}
+Content-Type: application/json
+
+{
+  "rol": "Yonetici"
+}
+
+### 403: öğrenci duyuru ekleyemez
+POST {{api_HostAddress}}/api/duyurular
+Authorization: Bearer {{ogrenci.response.body.token}}
+Content-Type: application/json
+
+{
+  "baslik": "Deneme",
+  "icerik": "Öğrenci duyuru ekleyemez, 403 dönmeli.",
+  "onemliMi": false
+}
+
+### 403: öğrenci etkinlik silemez
+DELETE {{api_HostAddress}}/api/yonetim/etkinlikler/1
+Authorization: Bearer {{ogrenci.response.body.token}}
+
+### 403: öğrenci sınav takvimini yönetemez
+GET {{api_HostAddress}}/api/yonetim/sinavlar
+Authorization: Bearer {{ogrenci.response.body.token}}
+
+### 403: öğrenci kantin ürünü silemez
+DELETE {{api_HostAddress}}/api/yonetim/kantin-urunleri/1
+Authorization: Bearer {{ogrenci.response.body.token}}

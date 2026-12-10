@@ -8,6 +8,7 @@ import '../../core/moduller.dart';
 import '../../core/tema.dart';
 import '../../models/mekan.dart';
 import '../../services/kampus_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
 class HaritaEkrani extends StatefulWidget {
@@ -77,7 +78,7 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
 
   List<Mekan> _mekanlar = [];
   bool _yukleniyor = true;
-  String? _hata;
+  Object? _hata;
   MekanTuru? _filtre;
   Mekan? _secili;
 
@@ -113,7 +114,7 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
     } catch (hata) {
       if (!mounted) return;
       setState(() {
-        _hata = hata.toString();
+        _hata = hata;
         _yukleniyor = false;
       });
     }
@@ -311,19 +312,13 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
   }
 
   Widget _govde(bool genis) {
-    if (_yukleniyor) return const Center(child: CircularProgressIndicator());
+    if (_yukleniyor) return const YukleniyorGostergesi();
 
     if (_hata != null) {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'Harita verileri yüklenemedi',
-            aciklama: _hata!,
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yukle,
-          ),
+          HataDurumu(hata: _hata!, baslik: 'Harita verileri yüklenemedi', tekrarDene: _yukle),
         ],
       );
     }

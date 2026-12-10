@@ -108,8 +108,10 @@ class _GirisEkraniState extends State<GirisEkrani> {
             const SizedBox(height: 8),
             AnaButon(metin: 'Giriş Yap', yukleniyor: _yukleniyor, onPressed: _girisYap),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Dar ekranlarda taşmasın diye Row yerine Wrap: sığmazsa düğme alt satıra geçer.
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 const Text('Hesabınız yok mu?', style: TextStyle(color: Renkler.yaziSoluk)),
                 TextButton(

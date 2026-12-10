@@ -4,6 +4,7 @@ import '../../core/moduller.dart';
 import '../../core/tema.dart';
 import '../../models/kayip_esya.dart';
 import '../../services/kayip_esya_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
 class KayipEsyaEkrani extends StatefulWidget {
@@ -82,17 +83,11 @@ class _KayipEsyaEkraniState extends State<KayipEsyaEkrani> {
       future: _ilanlar,
       builder: (context, durum) {
         if (durum.connectionState != ConnectionState.done) {
-          return const PanelKart(child: Center(child: CircularProgressIndicator()));
+          return const YukleniyorKarti();
         }
 
         if (durum.hasError) {
-          return BosDurum(
-            ikon: Icons.cloud_off,
-            baslik: 'İlanlar yüklenemedi',
-            aciklama: durum.error.toString(),
-            dugmeMetni: 'Tekrar Dene',
-            dugmeyeBasilinca: _yenile,
-          );
+          return HataDurumu(hata: durum.error!, baslik: 'İlanlar yüklenemedi', tekrarDene: _yenile);
         }
 
         final ilanlar = durum.data!;

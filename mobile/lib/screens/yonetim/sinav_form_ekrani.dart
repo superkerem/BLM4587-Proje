@@ -8,6 +8,7 @@ import '../../models/sinav.dart';
 import '../../services/api_istemcisi.dart';
 import '../../services/kampus_servisi.dart';
 import '../../services/sinav_servisi.dart';
+import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
 
@@ -200,19 +201,13 @@ class _SinavFormEkraniState extends State<SinavFormEkrani> {
         future: _hazirlik,
         builder: (context, durum) {
           if (durum.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const YukleniyorGostergesi();
           }
           if (durum.hasError) {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                BosDurum(
-                  ikon: Icons.cloud_off,
-                  baslik: 'Form hazırlanamadı',
-                  aciklama: durum.error.toString(),
-                  dugmeMetni: 'Tekrar Dene',
-                  dugmeyeBasilinca: _tekrarDene,
-                ),
+                HataDurumu(hata: durum.error!, baslik: 'Form hazırlanamadı', tekrarDene: _tekrarDene),
               ],
             );
           }
