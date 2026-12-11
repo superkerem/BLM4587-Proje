@@ -7,6 +7,7 @@ import 'models/duyuru.dart';
 import 'models/etkinlik.dart';
 import 'models/kayip_esya.dart';
 import 'models/yemekhane.dart';
+import 'models/yonetim.dart';
 import 'screens/ana_sayfa.dart';
 import 'screens/erisim_engellendi_ekrani.dart';
 import 'screens/giris_ekrani.dart';
@@ -21,12 +22,16 @@ import 'screens/kampus/kutuphane_ekrani.dart';
 import 'screens/kampus/yemekhane_ekrani.dart';
 import 'screens/kayit_ekrani.dart';
 import 'screens/yonetim/duyuru_form_ekrani.dart';
+import 'screens/yonetim/ders_form_ekrani.dart';
+import 'screens/yonetim/dersler_ekrani.dart';
 import 'screens/yonetim/duyurular_ekrani.dart';
 import 'screens/yonetim/etkinlik_form_ekrani.dart';
 import 'screens/yonetim/etkinlikler_ekrani.dart';
 import 'screens/yonetim/kantin_menusu_ekrani.dart';
 import 'screens/yonetim/kantin_urunu_form_ekrani.dart';
 import 'screens/yonetim/kullanicilar_ekrani.dart';
+import 'screens/yonetim/masa_form_ekrani.dart';
+import 'screens/yonetim/masalar_ekrani.dart';
 import 'screens/yonetim/sinav_form_ekrani.dart';
 import 'screens/yonetim/sinavlar_ekrani.dart';
 import 'screens/yonetim/yemek_menusu_ekrani.dart';
@@ -102,6 +107,14 @@ class _KampusPortaliAppState extends State<KampusPortaliApp> {
           '/yonetim/sinavlar' => const SinavlarEkrani(),
           '/yonetim/sinav-form' => SinavFormEkrani(
               sinavId: ayarlar.arguments is int ? ayarlar.arguments as int : null,
+            ),
+          '/yonetim/dersler' => const DerslerEkrani(),
+          '/yonetim/ders-form' => DersFormEkrani(
+              ders: ayarlar.arguments is YonetimDersi ? ayarlar.arguments as YonetimDersi : null,
+            ),
+          '/yonetim/masalar' => const MasalarEkrani(),
+          '/yonetim/masa-form' => MasaFormEkrani(
+              masa: ayarlar.arguments is YonetimMasasi ? ayarlar.arguments as YonetimMasasi : null,
             ),
           '/yonetim/yemek-menusu' => const YemekMenusuEkrani(),
           '/yonetim/kantin-menusu' => const KantinMenusuEkrani(),
