@@ -165,6 +165,26 @@ adlar Türkçe kurallarla düzeltilir. Çorbası ya da ana yemeği boş, 80 kara
 hatalıdır; dosyanın ayı dışında kalan tarihler uyarıyla işaretsiz gelir. Menü ve kantin verisi hazır olarak eklenmez,
 yönetici uygulamadan girer.
 
+### Ders Programı ve Kütüphane Masası Yönetimi (8. Hafta)
+
+| Uç nokta | Yetki | Açıklama |
+|---|---|---|
+| `GET /api/yonetim/dersler?gun=1&derslikId=1` | Yalnızca `Yonetici` | Dersler; gün ve derslik filtresi isteğe bağlı |
+| `GET /api/yonetim/dersler/{id}` | Yalnızca `Yonetici` | Tek ders |
+| `GET /api/yonetim/dersler/secenekler` | Yalnızca `Yonetici` | Ders formu için derslik, akademisyen ve grup listeleri |
+| `POST /api/yonetim/dersler` | Yalnızca `Yonetici` | Ders ekler |
+| `PUT /api/yonetim/dersler/{id}` | Yalnızca `Yonetici` | Dersi günceller |
+| `DELETE /api/yonetim/dersler/{id}` | Yalnızca `Yonetici` | Dersi siler |
+| `GET /api/yonetim/kutuphane-masalari` | Yalnızca `Yonetici` | Kapalılar dahil bütün masalar |
+| `GET /api/yonetim/kutuphane-masalari/{id}` | Yalnızca `Yonetici` | Tek masa |
+| `POST /api/yonetim/kutuphane-masalari` | Yalnızca `Yonetici` | Masa ekler |
+| `PUT /api/yonetim/kutuphane-masalari/{id}` | Yalnızca `Yonetici` | Masa no, kat, kapasite, priz ve kullanım durumunu günceller |
+| `PUT /api/yonetim/kutuphane-masalari/{id}/durum` | Yalnızca `Yonetici` | Masayı kapatır ya da açar; kapatılan masadaki ileri tarihli rezervasyon sayısını döndürür |
+
+Ders kaydedilmeden önce aynı gün, saatleri üst üste binen ve aynı derslikte ya da aynı akademisyende başka ders olup
+olmadığı kontrol edilir; varsa 400 ve çakışan ders döner (düzenlenen ders kendisiyle karşılaştırılmaz). Masa numarası
+benzersizdir. Masalar silinmez, kapatılır; kapalı masalar öğrencinin masa listesinde ve dolulukta görünmez.
+
 ---
 
 ## Mobil Uygulama Kurulumu
