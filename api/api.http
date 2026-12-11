@@ -400,6 +400,130 @@ Content-Type: application/json
   "rol": "Admin"
 }
 
+### Ders programı yönetimi: Pazartesi günü B-204 dersliğindeki dersler (yalnızca Yonetici)
+GET {{api_HostAddress}}/api/yonetim/dersler?gun=1&derslikId=1
+Authorization: Bearer {{giris.response.body.token}}
+
+### Ders formu için derslik, akademisyen ve grup seçenekleri (yalnızca Yonetici)
+GET {{api_HostAddress}}/api/yonetim/dersler/secenekler
+Authorization: Bearer {{giris.response.body.token}}
+
+### Ders ekle (yalnızca Yonetici)
+POST {{api_HostAddress}}/api/yonetim/dersler
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "kod": "BLM4999",
+  "dersAdi": "Deneme Dersi",
+  "labMi": false,
+  "grup": "Türkçe 4. Sınıf",
+  "gun": 6,
+  "baslangic": "09:00",
+  "bitis": "10:50",
+  "derslikId": 1,
+  "akademisyenId": null
+}
+
+### Çakışan ders (aynı derslik, aynı gün ve saat; 400 ve çakışan ders beklenir)
+POST {{api_HostAddress}}/api/yonetim/dersler
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "kod": "BLM4998",
+  "dersAdi": "Çakışan Ders",
+  "labMi": false,
+  "grup": "Türkçe 4. Sınıf",
+  "gun": 6,
+  "baslangic": "10:00",
+  "bitis": "11:50",
+  "derslikId": 1,
+  "akademisyenId": null
+}
+
+### Dersi güncelle (yalnızca Yonetici)
+PUT {{api_HostAddress}}/api/yonetim/dersler/66
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "kod": "BLM4999",
+  "dersAdi": "Deneme Dersi",
+  "labMi": true,
+  "grup": "Türkçe 4. Sınıf",
+  "gun": 6,
+  "baslangic": "13:00",
+  "bitis": "14:50",
+  "derslikId": 1,
+  "akademisyenId": null
+}
+
+### Dersi sil (yalnızca Yonetici)
+DELETE {{api_HostAddress}}/api/yonetim/dersler/66
+Authorization: Bearer {{giris.response.body.token}}
+
+### Kütüphane masaları, kapalılar dahil (yalnızca Yonetici)
+GET {{api_HostAddress}}/api/yonetim/kutuphane-masalari
+Authorization: Bearer {{giris.response.body.token}}
+
+### Masa ekle (yalnızca Yonetici)
+POST {{api_HostAddress}}/api/yonetim/kutuphane-masalari
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "masaNo": "3-01",
+  "kat": 3,
+  "kapasite": 4,
+  "prizVarMi": true,
+  "aktifMi": true
+}
+
+### Aynı masa numarası (400, masaNo alan hatası beklenir)
+POST {{api_HostAddress}}/api/yonetim/kutuphane-masalari
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "masaNo": "1-01",
+  "kat": 1,
+  "kapasite": 2,
+  "prizVarMi": false,
+  "aktifMi": true
+}
+
+### Masayı güncelle (yalnızca Yonetici)
+PUT {{api_HostAddress}}/api/yonetim/kutuphane-masalari/1
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "masaNo": "1-01",
+  "kat": 1,
+  "kapasite": 4,
+  "prizVarMi": true,
+  "aktifMi": true
+}
+
+### Masayı kapat; ileri tarihli rezervasyon sayısı döner (yalnızca Yonetici)
+PUT {{api_HostAddress}}/api/yonetim/kutuphane-masalari/1/durum
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "aktifMi": false
+}
+
+### Masayı yeniden aç (yalnızca Yonetici)
+PUT {{api_HostAddress}}/api/yonetim/kutuphane-masalari/1/durum
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "aktifMi": true
+}
+
 ### 401: token olmadan korumalı uç nokta
 GET {{api_HostAddress}}/api/yonetim/kullanicilar
 
@@ -442,3 +566,28 @@ Authorization: Bearer {{ogrenci.response.body.token}}
 ### 403: öğrenci kantin ürünü silemez
 DELETE {{api_HostAddress}}/api/yonetim/kantin-urunleri/1
 Authorization: Bearer {{ogrenci.response.body.token}}
+
+### 403: öğrenci ders programını değiştiremez
+POST {{api_HostAddress}}/api/yonetim/dersler
+Authorization: Bearer {{ogrenci.response.body.token}}
+Content-Type: application/json
+
+{
+  "kod": "BLM4999",
+  "dersAdi": "Deneme Dersi",
+  "labMi": false,
+  "grup": "Türkçe 4. Sınıf",
+  "gun": 6,
+  "baslangic": "09:00",
+  "bitis": "10:50",
+  "derslikId": 1
+}
+
+### 403: öğrenci kütüphane masası kapatamaz
+PUT {{api_HostAddress}}/api/yonetim/kutuphane-masalari/1/durum
+Authorization: Bearer {{ogrenci.response.body.token}}
+Content-Type: application/json
+
+{
+  "aktifMi": false
+}

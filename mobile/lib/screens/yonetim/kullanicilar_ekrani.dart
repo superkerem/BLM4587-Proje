@@ -33,6 +33,7 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
   }
 
   Future<void> _yenile() async {
+    if (!mounted) return;
     final yeni = _getir();
     setState(() => _kullanicilar = yeni);
     await yeni.catchError((_) => <Kullanici>[]);
@@ -73,11 +74,12 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
   }
 
   Widget _icerik(AsyncSnapshot<List<Kullanici>> durum) {
-    if (durum.connectionState != ConnectionState.done) {
+    final yukleniyor = durum.connectionState != ConnectionState.done;
+    if (yukleniyor && !durum.hasData) {
       return const YukleniyorKarti();
     }
 
-    if (durum.hasError) {
+    if (!yukleniyor && durum.hasError) {
       return HataDurumu(hata: durum.error!, baslik: 'Kullanıcılar yüklenemedi', tekrarDene: _yenile);
     }
 
@@ -96,7 +98,11 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
         children: [
           for (var i = 0; i < kullanicilar.length; i++) ...[
             if (i > 0) const Divider(),
-            _KullaniciSatiri(kullanici: kullanicilar[i], rolDegisti: _yenile),
+            _KullaniciSatiri(
+              key: ValueKey(kullanicilar[i].id),
+              kullanici: kullanicilar[i],
+              rolDegisti: _yenile,
+            ),
           ],
         ],
       ),
@@ -105,7 +111,7 @@ class _KullanicilarEkraniState extends State<KullanicilarEkrani> {
 }
 
 class _KullaniciSatiri extends StatelessWidget {
-  const _KullaniciSatiri({required this.kullanici, required this.rolDegisti});
+  const _KullaniciSatiri({super.key, required this.kullanici, required this.rolDegisti});
 
   final Kullanici kullanici;
   final VoidCallback rolDegisti;
@@ -194,6 +200,18 @@ class _YonetimModulleri extends StatelessWidget {
         baslik: 'Kantin Menüsü',
         aciklama: 'Kantin ürünlerini ve fiyatlarını ekleyin, düzenleyin veya silin.',
         rota: '/yonetim/kantin-menusu',
+      ),
+      _ModulKarti(
+        ikon: Icons.view_week_outlined,
+        baslik: 'Ders Programı',
+        aciklama: 'Dersleri derslik ve akademisyen çakışması kontrolüyle ekleyin, düzenleyin veya silin.',
+        rota: '/yonetim/dersler',
+      ),
+      _ModulKarti(
+        ikon: Icons.table_restaurant_outlined,
+        baslik: 'Kütüphane Masaları',
+        aciklama: 'Masaları ekleyin, düzenleyin; bozuk ya da tadilattaki masaları kapatın.',
+        rota: '/yonetim/masalar',
       ),
     ];
 

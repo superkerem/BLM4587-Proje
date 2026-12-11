@@ -164,4 +164,49 @@ class Dogrulayicilar {
     if (metin.isEmpty && mekanId == null) return 'Konum yazın ya da haritadan bir bina seçin.';
     return uzunluk(metin, 'Konum', max: 150);
   }
+
+  static String? dersKodu(String? deger) {
+    final kod = deger?.trim().toUpperCase() ?? '';
+    if (kod.isEmpty) return 'Ders kodu zorunludur.';
+    return _dersKodu.hasMatch(kod) ? null : "Ders kodu 'BLM4581' biçiminde olmalıdır.";
+  }
+
+  static String? dersAdi(String? deger) {
+    final ad = deger?.trim() ?? '';
+    if (ad.isEmpty) return 'Ders adı zorunludur.';
+    if (ad.length < 2 || ad.length > 150) return 'Ders adı 2-150 karakter arasında olmalıdır.';
+    return null;
+  }
+
+  static String? dersGrubu(String? deger) {
+    final grup = deger?.trim() ?? '';
+    if (grup.isEmpty) return 'Grup zorunludur.';
+    if (grup.length > 50) return 'Grup en fazla 50 karakter olabilir.';
+    return null;
+  }
+
+  static String? gunSecimi(int? gun) => gun == null ? 'Gün seçiniz.' : null;
+
+  static String? derslikSecimi(int? derslikId) => derslikId == null ? 'Derslik seçiniz.' : null;
+
+  static String? masaNo(String? deger) {
+    final no = deger?.trim() ?? '';
+    if (no.isEmpty) return 'Masa numarası zorunludur.';
+    if (no.length > 20) return 'Masa numarası en fazla 20 karakter olabilir.';
+    return null;
+  }
+
+  static String? masaKati(String? deger) {
+    final kat = int.tryParse(deger?.trim() ?? '');
+    if (kat == null) return 'Kat zorunludur.';
+    if (kat < -2 || kat > 10) return 'Kat -2 ile 10 arasında olmalıdır.';
+    return null;
+  }
+
+  static String? masaKapasitesi(String? deger) {
+    final kapasite = int.tryParse(deger?.trim() ?? '');
+    if (kapasite == null) return 'Kapasite zorunludur.';
+    if (kapasite < 1 || kapasite > 12) return 'Kapasite 1 ile 12 arasında olmalıdır.';
+    return null;
+  }
 }

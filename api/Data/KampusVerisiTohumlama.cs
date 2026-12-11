@@ -128,24 +128,25 @@ namespace api.Data
             await context.SaveChangesAsync();
             await SayaciGuncelleAsync(context, "Derslikler");
 
-            var dersler = await context.Dersler.ToDictionaryAsync(d => d.Id);
+            if (await context.Dersler.AnyAsync())
+            {
+                return;
+            }
+
             foreach (var oge in belge.RootElement.GetProperty("dersler").EnumerateArray())
             {
-                var id = oge.GetProperty("id").GetInt32();
-                if (!dersler.TryGetValue(id, out var ders))
+                context.Dersler.Add(new Ders
                 {
-                    ders = new Ders { Id = id };
-                    context.Dersler.Add(ders);
-                }
-
-                ders.Kod = oge.GetProperty("kod").GetString()!;
-                ders.DersAdi = oge.GetProperty("dersAdi").GetString()!;
-                ders.LabMi = oge.GetProperty("labMi").GetBoolean();
-                ders.Grup = oge.GetProperty("grup").GetString()!;
-                ders.Gun = oge.GetProperty("gun").GetInt32();
-                ders.BaslangicSaati = Saat(oge.GetProperty("baslangic").GetString()!);
-                ders.BitisSaati = Saat(oge.GetProperty("bitis").GetString()!);
-                ders.DerslikId = SayiVeyaBos(oge.GetProperty("derslikId"));
+                    Id = oge.GetProperty("id").GetInt32(),
+                    Kod = oge.GetProperty("kod").GetString()!,
+                    DersAdi = oge.GetProperty("dersAdi").GetString()!,
+                    LabMi = oge.GetProperty("labMi").GetBoolean(),
+                    Grup = oge.GetProperty("grup").GetString()!,
+                    Gun = oge.GetProperty("gun").GetInt32(),
+                    BaslangicSaati = Saat(oge.GetProperty("baslangic").GetString()!),
+                    BitisSaati = Saat(oge.GetProperty("bitis").GetString()!),
+                    DerslikId = SayiVeyaBos(oge.GetProperty("derslikId"))
+                });
             }
 
             await context.SaveChangesAsync();
