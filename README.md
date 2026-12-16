@@ -9,6 +9,7 @@ BLM4587 IOS İle Mobil Uygulama Geliştirme I Dönem Projesi: Ankara Üniversite
 ```
 BLM4587-Proje/
 ├── api/       → ASP.NET Core Web API (.NET 10)
+├── api.Tests/ → API entegrasyon testleri (xUnit)
 └── mobile/    → Flutter Mobil Uygulaması (Dart)
 ```
 
@@ -185,6 +186,26 @@ Ders kaydedilmeden önce aynı gün, saatleri üst üste binen ve aynı derslikt
 olmadığı kontrol edilir; varsa 400 ve çakışan ders döner (düzenlenen ders kendisiyle karşılaştırılmaz). Masa numarası
 benzersizdir. Masalar silinmez, kapatılır; kapalı masalar öğrencinin masa listesinde ve dolulukta görünmez.
 
+### Ring Seferleri ve Testler (9. Hafta)
+
+Ring hatları üç tabloda tutulur: `RingHatlari` (hat adı, renk, açıklama), `RingHattiDuraklari` (hattın hangi duraktan
+kaçıncı sırada ve ilk kalkıştan kaç dakika sonra geçtiği) ve `RingSeferleri` (ilk duraktan kalkış saati, hafta içi /
+hafta sonu). Duraklar haritadaki `RingDuragi` türündeki mekanlardır. `RingSeferleri` migration'ından sonra API ilk
+açılışta `api/Data/Tohum/ring_seferleri.json` dosyasındaki 6 durağı, 2 hattı ve 78 seferi ekler (örnek veridir,
+gerçek tarife değildir).
+
+API testleri gerçek PostgreSQL üzerinde, ayrı bir test veritabanında çalışır. Bağlantı bilgisi API'nin User
+Secrets'ından okunur ve veritabanı adının sonuna `_Test` eklenir (ör. `KampusPortaliMobilDb_Test`); her çalıştırmada
+bu veritabanı silinip yeniden kurulur, asıl veritabanına dokunulmaz.
+
+```bash
+dotnet test api.Tests
+```
+
+Testler giriş/kayıt, token olmadan 401, öğrencinin yönetim uç noktalarında 403, kayıp eşya ekleme/düzenleme/silme
+yetkisi, rol değiştirme ve ring örnek verisini kontrol eder. Mobil uygulamanın testleri `mobile` klasöründe
+`flutter test` ile çalışır (form doğrulamaları, giriş/kayıt ekranı ve modellerin JSON'dan okunması).
+
 ---
 
 ## Mobil Uygulama Kurulumu
@@ -241,6 +262,9 @@ API adresi `mobile/lib/core/constants/api_constants.dart` dosyasındaki `ApiSabi
 | `Sinavlar` | Derslikler |
 | `YemekMenuleri` | - (tarih ve öğün başına tek kayıt) |
 | `KantinUrunleri` | Mekanlar (bir kantinde birden çok ürün) |
+| `RingHatlari` | RingHattiDuraklari, RingSeferleri |
+| `RingHattiDuraklari` | RingHatlari, Mekanlar (durak; hatta kullanılan durak silinemez) |
+| `RingSeferleri` | RingHatlari |
 
 Identity ayrıca `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens` ve `AspNetRoleClaims` tablolarını oluşturur.
 
