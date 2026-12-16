@@ -76,7 +76,8 @@ class Mekan {
   }
 
   static List<CokgenParcasi> _geometriCoz(Map<String, dynamic>? geometri) {
-    if (geometri == null) return const [];
+    // Ring durakları gibi nokta mekanların çizilecek bina şekli yoktur.
+    if (geometri == null || geometri['type'] == 'Point') return const [];
     final koordinatlar = geometri['coordinates'] as List<dynamic>;
     final cokgenler = geometri['type'] == 'MultiPolygon' ? koordinatlar : [koordinatlar];
 

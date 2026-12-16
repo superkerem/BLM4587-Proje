@@ -6,6 +6,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/duyuru_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 class DuyurularEkrani extends StatefulWidget {
   const DuyurularEkrani({super.key});
@@ -85,7 +86,7 @@ class _DuyurularEkraniState extends State<DuyurularEkrani> {
         onRefresh: _yenile,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+          padding: sayfaDolgusu(context, alt: 88),
           children: [
             const SayfaBasligi(
               baslik: 'Duyuru Yönetimi',

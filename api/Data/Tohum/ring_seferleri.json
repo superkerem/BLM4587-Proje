@@ -1,0 +1,44 @@
+{
+  "duraklar": [
+    { "ad": "Yurtlar Ring Durağı", "enlem": 39.7783, "boylam": 32.8166 },
+    { "ad": "Yemekhane Ring Durağı", "enlem": 39.77975, "boylam": 32.8177 },
+    { "ad": "Bilgisayar Mühendisliği Ring Durağı", "enlem": 39.78135, "boylam": 32.8196 },
+    { "ad": "Mühendislik Dekanlığı Ring Durağı", "enlem": 39.7797, "boylam": 32.823 },
+    { "ad": "Spor Bilimleri Ring Durağı", "enlem": 39.7779, "boylam": 32.8206 },
+    { "ad": "Teknokent Ring Durağı", "enlem": 39.7838, "boylam": 32.8146 }
+  ],
+  "hatlar": [
+    {
+      "id": 1,
+      "ad": "Ring 1 - Kampüs İçi",
+      "renk": "#0d6efd",
+      "aciklama": "Yurtlardan başlayıp yemekhane, bölümler ve dekanlık üzerinden dönen hat.",
+      "duraklar": [
+        { "durak": "Yurtlar Ring Durağı", "dakikaFarki": 0 },
+        { "durak": "Yemekhane Ring Durağı", "dakikaFarki": 3 },
+        { "durak": "Bilgisayar Mühendisliği Ring Durağı", "dakikaFarki": 7 },
+        { "durak": "Mühendislik Dekanlığı Ring Durağı", "dakikaFarki": 11 },
+        { "durak": "Spor Bilimleri Ring Durağı", "dakikaFarki": 14 }
+      ],
+      "seferler": [
+        { "gunTuru": "HaftaIci", "ilk": "07:30", "son": "21:30", "aralikDakika": 20 },
+        { "gunTuru": "HaftaSonu", "ilk": "09:00", "son": "19:00", "aralikDakika": 60 }
+      ]
+    },
+    {
+      "id": 2,
+      "ad": "Ring 2 - Teknokent",
+      "renk": "#198754",
+      "aciklama": "Teknokent ile yurtlar ve mühendislik binaları arasında çalışır. Hafta sonu sefer yoktur.",
+      "duraklar": [
+        { "durak": "Teknokent Ring Durağı", "dakikaFarki": 0 },
+        { "durak": "Yurtlar Ring Durağı", "dakikaFarki": 6 },
+        { "durak": "Bilgisayar Mühendisliği Ring Durağı", "dakikaFarki": 11 },
+        { "durak": "Mühendislik Dekanlığı Ring Durağı", "dakikaFarki": 15 }
+      ],
+      "seferler": [
+        { "gunTuru": "HaftaIci", "ilk": "07:45", "son": "19:15", "aralikDakika": 30 }
+      ]
+    }
+  ]
+}

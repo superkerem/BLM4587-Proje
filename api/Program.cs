@@ -170,3 +170,6 @@ await RolVeYoneticiTohumlama.CalistirAsync(app.Services);
 await KampusVerisiTohumlama.CalistirAsync(app.Services);
 
 app.Run();
+
+// Entegrasyon testlerindeki WebApplicationFactory<Program> bu sınıfa erişebilsin diye.
+public partial class Program { }

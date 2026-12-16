@@ -6,6 +6,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/kayip_esya_servisi.dart';
 import '../../services/oturum_servisi.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 class KayipEsyaDetayEkrani extends StatefulWidget {
   const KayipEsyaDetayEkrani({super.key, required this.esya});
@@ -78,7 +79,7 @@ class _KayipEsyaDetayEkraniState extends State<KayipEsyaDetayEkrani> {
       child: Scaffold(
         appBar: AppBar(title: const Text('İlan Detayı')),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: sayfaDolgusu(context),
           children: [
             PanelKart(
               child: Column(

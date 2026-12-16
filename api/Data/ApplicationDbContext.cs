@@ -24,6 +24,9 @@ namespace api.Data
         public DbSet<Sinav> Sinavlar { get; set; }
         public DbSet<YemekMenusu> YemekMenuleri { get; set; }
         public DbSet<KantinUrunu> KantinUrunleri { get; set; }
+        public DbSet<RingHatti> RingHatlari { get; set; }
+        public DbSet<RingHattiDuragi> RingHattiDuraklari { get; set; }
+        public DbSet<RingSeferi> RingSeferleri { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -160,6 +163,47 @@ namespace api.Data
             modelBuilder.Entity<KantinUrunu>()
                 .Property(u => u.Fiyat)
                 .HasPrecision(8, 2);
+
+            modelBuilder.Entity<RingHatti>()
+                .HasIndex(h => h.Ad)
+                .IsUnique();
+
+            // Bir durak aynı hatta bir kez yer alır; sıra numarası da hat içinde tekrar etmez.
+            modelBuilder.Entity<RingHattiDuragi>()
+                .HasIndex(d => new { d.RingHattiId, d.MekanId })
+                .IsUnique();
+
+            modelBuilder.Entity<RingHattiDuragi>()
+                .HasIndex(d => new { d.RingHattiId, d.Sira })
+                .IsUnique();
+
+            modelBuilder.Entity<RingHattiDuragi>()
+                .HasOne(d => d.RingHatti)
+                .WithMany(h => h.Duraklar)
+                .HasForeignKey(d => d.RingHattiId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Hatta kullanılan bir durak mekanı silinemesin.
+            modelBuilder.Entity<RingHattiDuragi>()
+                .HasOne(d => d.Mekan)
+                .WithMany()
+                .HasForeignKey(d => d.MekanId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<RingSeferi>()
+                .HasOne(s => s.RingHatti)
+                .WithMany(h => h.Seferler)
+                .HasForeignKey(s => s.RingHattiId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<RingSeferi>()
+                .Property(s => s.GunTuru)
+                .HasConversion<string>()
+                .HasMaxLength(10);
+
+            modelBuilder.Entity<RingSeferi>()
+                .HasIndex(s => new { s.RingHattiId, s.GunTuru, s.KalkisSaati })
+                .IsUnique();
         }
     }
 }

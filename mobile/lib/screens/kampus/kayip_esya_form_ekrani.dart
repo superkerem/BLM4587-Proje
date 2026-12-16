@@ -5,6 +5,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/kayip_esya_servisi.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 // İlan ekleme ve düzenleme için ortak form; esya verilirse düzenleme modunda açılır.
 class KayipEsyaFormEkrani extends StatefulWidget {
@@ -104,7 +105,7 @@ class _KayipEsyaFormEkraniState extends State<KayipEsyaFormEkrani> {
     return Scaffold(
       appBar: AppBar(title: Text(_duzenlemeMi ? 'İlanı Düzenle' : 'İlan Ekle')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: sayfaDolgusu(context),
         children: [
           PanelKart(
             child: Form(

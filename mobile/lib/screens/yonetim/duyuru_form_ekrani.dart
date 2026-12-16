@@ -7,6 +7,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/duyuru_servisi.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 // Duyuru ekleme ve düzenleme için ortak form; duyuru verilirse düzenleme modunda açılır.
 class DuyuruFormEkrani extends StatefulWidget {
@@ -83,7 +84,7 @@ class _DuyuruFormEkraniState extends State<DuyuruFormEkrani> {
     return Scaffold(
       appBar: AppBar(title: Text(_duzenlemeMi ? 'Duyuruyu Düzenle' : 'Duyuru Ekle')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: sayfaDolgusu(context),
         children: [
           PanelKart(
             child: Form(
