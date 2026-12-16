@@ -6,6 +6,7 @@ import '../../models/kayip_esya.dart';
 import '../../services/kayip_esya_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 class KayipEsyaEkrani extends StatefulWidget {
   const KayipEsyaEkrani({super.key});
@@ -59,7 +60,7 @@ class _KayipEsyaEkraniState extends State<KayipEsyaEkrani> {
         onRefresh: _yenile,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+          padding: sayfaDolgusu(context, alt: 88),
           children: [
             SayfaBasligi(baslik: 'Kayıp Eşya Panosu', aciklama: modul.aciklama),
             SegmentedButton<bool>(

@@ -11,6 +11,7 @@ import '../../services/etkinlik_servisi.dart';
 import '../../services/kampus_servisi.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 // Etkinlik ekleme ve düzenleme için ortak form; etkinlik verilirse düzenleme modunda açılır.
 class EtkinlikFormEkrani extends StatefulWidget {
@@ -167,7 +168,7 @@ class _EtkinlikFormEkraniState extends State<EtkinlikFormEkrani> {
     return Scaffold(
       appBar: AppBar(title: Text(_duzenlemeMi ? 'Etkinliği Düzenle' : 'Etkinlik Ekle')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: sayfaDolgusu(context),
         children: [
           PanelKart(
             child: Form(
@@ -206,32 +207,7 @@ class _EtkinlikFormEkraniState extends State<EtkinlikFormEkrani> {
                     onChanged: (_) => _sunucuHatalari.remove('aciklama'),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: TextFormField(
-                          controller: _tarihController,
-                          readOnly: true,
-                          onTap: _tarihSec,
-                          decoration: formAlaniStili('Tarih', Icons.event_outlined),
-                          validator: _dogrula<String?>('tarih', (_) => Dogrulayicilar.etkinlikTarihi(_tarih)),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 2,
-                        child: TextFormField(
-                          controller: _saatController,
-                          readOnly: true,
-                          onTap: _saatSec,
-                          decoration: formAlaniStili('Saat', Icons.schedule),
-                          validator: _dogrula<String?>('saat', (_) => Dogrulayicilar.etkinlikSaati(_saat)),
-                        ),
-                      ),
-                    ],
-                  ),
+                  _tarihVeSaat(),
                   const SizedBox(height: 16),
                   _binaSecimi(),
                   const SizedBox(height: 16),
@@ -300,6 +276,40 @@ class _EtkinlikFormEkraniState extends State<EtkinlikFormEkrani> {
   }
 
   // Binalar türlerine göre gruplanır (Akademik, Kantin, Yurt...); adsız binalar listelenmez.
+  // Dar telefonlarda (ör. 320 px) tarih ve saat yan yana sığmadığı için alt alta dizilir.
+  Widget _tarihVeSaat() {
+    final tarih = TextFormField(
+      controller: _tarihController,
+      readOnly: true,
+      onTap: _tarihSec,
+      decoration: formAlaniStili('Tarih', Icons.event_outlined),
+      validator: _dogrula<String?>('tarih', (_) => Dogrulayicilar.etkinlikTarihi(_tarih)),
+    );
+    final saat = TextFormField(
+      controller: _saatController,
+      readOnly: true,
+      onTap: _saatSec,
+      decoration: formAlaniStili('Saat', Icons.schedule),
+      validator: _dogrula<String?>('saat', (_) => Dogrulayicilar.etkinlikSaati(_saat)),
+    );
+
+    return LayoutBuilder(
+      builder: (context, kisit) {
+        if (kisit.maxWidth < 360) {
+          return Column(children: [tarih, const SizedBox(height: 8), saat]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 3, child: tarih),
+            const SizedBox(width: 12),
+            Expanded(flex: 2, child: saat),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _binaSecimi() {
     return FutureBuilder<List<Mekan>>(
       future: _mekanlar,

@@ -6,6 +6,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/etkinlik_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 // Yönetici için etkinlik listesi: yaklaşan ve geçmiş etkinlikler, ekleme, düzenleme ve silme.
 class EtkinlikYonetimiEkrani extends StatefulWidget {
@@ -91,7 +92,7 @@ class _EtkinlikYonetimiEkraniState extends State<EtkinlikYonetimiEkrani> {
         onRefresh: _yenile,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+          padding: sayfaDolgusu(context, alt: 88),
           children: [
             const SayfaBasligi(
               baslik: 'Etkinlik Yönetimi',

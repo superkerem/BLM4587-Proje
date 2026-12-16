@@ -7,6 +7,7 @@ import '../../models/yemekhane.dart';
 import '../../services/yemekhane_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 DateTime _gunBasi(DateTime t) => DateTime(t.year, t.month, t.day);
 
@@ -109,7 +110,7 @@ class _MenuSekmesiState extends State<_MenuSekmesi> with AutomaticKeepAliveClien
       onRefresh: _yenile,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: sayfaDolgusu(context),
         children: [
           SizedBox(
             width: double.infinity,
@@ -360,7 +361,7 @@ class _KantinSekmesiState extends State<_KantinSekmesi> with AutomaticKeepAliveC
 
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: sayfaDolgusu(context),
             children: [icerik],
           );
         },
