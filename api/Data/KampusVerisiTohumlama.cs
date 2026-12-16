@@ -37,6 +37,8 @@ namespace api.Data
             {
                 await EtkinlikleriEkleAsync(context);
             }
+
+            await RingVerisiniEkleAsync(context);
         }
 
         private static string DosyaYolu(string dosyaAdi) =>
@@ -233,6 +235,86 @@ namespace api.Data
             }
 
             await context.SaveChangesAsync();
+        }
+
+        // Ring durakları haritaya "Ring Durağı" türünde mekan olarak eklenir (eski veritabanlarında da).
+        // Hatlar ve sefer saatleri sadece ring tabloları boşken eklenir. Saatler örnektir, gerçek tarife değildir.
+        private static async Task RingVerisiniEkleAsync(ApplicationDbContext context)
+        {
+            using var belge = await DosyaOkuAsync("ring_seferleri.json");
+
+            var duraklar = await context.Mekanlar
+                .Where(m => m.Tur == MekanTuru.RingDuragi && m.Ad != null)
+                .ToDictionaryAsync(m => m.Ad!);
+
+            foreach (var oge in belge.RootElement.GetProperty("duraklar").EnumerateArray())
+            {
+                var ad = oge.GetProperty("ad").GetString()!;
+                if (duraklar.ContainsKey(ad))
+                {
+                    continue;
+                }
+
+                var enlem = oge.GetProperty("enlem").GetDouble();
+                var boylam = oge.GetProperty("boylam").GetDouble();
+                var durak = new Mekan
+                {
+                    Ad = ad,
+                    Tur = MekanTuru.RingDuragi,
+                    Enlem = enlem,
+                    Boylam = boylam,
+                    Geometri = JsonSerializer.Serialize(new { type = "Point", coordinates = new[] { boylam, enlem } })
+                };
+
+                context.Mekanlar.Add(durak);
+                duraklar[ad] = durak;
+            }
+
+            await context.SaveChangesAsync();
+
+            if (await context.RingHatlari.AnyAsync())
+            {
+                return;
+            }
+
+            foreach (var hatOgesi in belge.RootElement.GetProperty("hatlar").EnumerateArray())
+            {
+                var hat = new RingHatti
+                {
+                    Id = hatOgesi.GetProperty("id").GetInt32(),
+                    Ad = hatOgesi.GetProperty("ad").GetString()!,
+                    Renk = hatOgesi.GetProperty("renk").GetString()!,
+                    Aciklama = hatOgesi.GetProperty("aciklama").GetString()
+                };
+
+                var sira = 1;
+                foreach (var durakOgesi in hatOgesi.GetProperty("duraklar").EnumerateArray())
+                {
+                    hat.Duraklar.Add(new RingHattiDuragi
+                    {
+                        MekanId = duraklar[durakOgesi.GetProperty("durak").GetString()!].Id,
+                        Sira = sira++,
+                        DakikaFarki = durakOgesi.GetProperty("dakikaFarki").GetInt32()
+                    });
+                }
+
+                foreach (var kural in hatOgesi.GetProperty("seferler").EnumerateArray())
+                {
+                    var gun = Enum.Parse<RingGunTuru>(kural.GetProperty("gunTuru").GetString()!);
+                    var son = Saat(kural.GetProperty("son").GetString()!);
+                    var aralik = kural.GetProperty("aralikDakika").GetInt32();
+
+                    for (var saat = Saat(kural.GetProperty("ilk").GetString()!); saat <= son; saat = saat.AddMinutes(aralik))
+                    {
+                        hat.Seferler.Add(new RingSeferi { GunTuru = gun, KalkisSaati = saat });
+                    }
+                }
+
+                context.RingHatlari.Add(hat);
+            }
+
+            await context.SaveChangesAsync();
+            await SayaciGuncelleAsync(context, "RingHatlari");
         }
 
         private static int? SayiVeyaBos(JsonElement deger) =>

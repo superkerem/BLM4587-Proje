@@ -637,6 +637,98 @@ namespace api.Migrations
                     b.ToTable("Mekanlar");
                 });
 
+            modelBuilder.Entity("api.Models.RingHatti", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<bool>("AktifMi")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Renk")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ad")
+                        .IsUnique();
+
+                    b.ToTable("RingHatlari");
+                });
+
+            modelBuilder.Entity("api.Models.RingHattiDuragi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DakikaFarki")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MekanId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RingHattiId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MekanId");
+
+                    b.HasIndex("RingHattiId", "MekanId")
+                        .IsUnique();
+
+                    b.HasIndex("RingHattiId", "Sira")
+                        .IsUnique();
+
+                    b.ToTable("RingHattiDuraklari");
+                });
+
+            modelBuilder.Entity("api.Models.RingSeferi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("GunTuru")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<TimeOnly>("KalkisSaati")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<int>("RingHattiId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RingHattiId", "GunTuru", "KalkisSaati")
+                        .IsUnique();
+
+                    b.ToTable("RingSeferleri");
+                });
+
             modelBuilder.Entity("api.Models.Sinav", b =>
                 {
                     b.Property<int>("Id")
@@ -887,6 +979,36 @@ namespace api.Migrations
                     b.Navigation("Masa");
                 });
 
+            modelBuilder.Entity("api.Models.RingHattiDuragi", b =>
+                {
+                    b.HasOne("api.Models.Mekan", "Mekan")
+                        .WithMany()
+                        .HasForeignKey("MekanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("api.Models.RingHatti", "RingHatti")
+                        .WithMany("Duraklar")
+                        .HasForeignKey("RingHattiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Mekan");
+
+                    b.Navigation("RingHatti");
+                });
+
+            modelBuilder.Entity("api.Models.RingSeferi", b =>
+                {
+                    b.HasOne("api.Models.RingHatti", "RingHatti")
+                        .WithMany("Seferler")
+                        .HasForeignKey("RingHattiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RingHatti");
+                });
+
             modelBuilder.Entity("api.Models.Sinav", b =>
                 {
                     b.HasOne("api.Models.Derslik", "Derslik")
@@ -928,6 +1050,13 @@ namespace api.Migrations
                     b.Navigation("Derslikler");
 
                     b.Navigation("Urunler");
+                });
+
+            modelBuilder.Entity("api.Models.RingHatti", b =>
+                {
+                    b.Navigation("Duraklar");
+
+                    b.Navigation("Seferler");
                 });
 #pragma warning restore 612, 618
         }
