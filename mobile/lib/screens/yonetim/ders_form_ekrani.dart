@@ -8,6 +8,7 @@ import '../../services/ders_yonetimi_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 class DersFormEkrani extends StatefulWidget {
   const DersFormEkrani({super.key, this.ders});
@@ -134,7 +135,7 @@ class _DersFormEkraniState extends State<DersFormEkrani> {
           }
           if (durum.hasError) {
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: sayfaDolgusu(context),
               children: [
                 HataDurumu(
                   hata: durum.error!,
@@ -155,7 +156,7 @@ class _DersFormEkraniState extends State<DersFormEkrani> {
     final akademisyenVar = secenekler.akademisyenler.any((a) => a.id == _akademisyenId);
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: sayfaDolgusu(context),
       children: [
         PanelKart(
           child: Form(

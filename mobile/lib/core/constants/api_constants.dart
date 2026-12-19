@@ -29,6 +29,9 @@ class ApiSabitleri {
   static const String yonetimDersler = '/api/yonetim/dersler';
   static const String yonetimDersSecenekleri = '/api/yonetim/dersler/secenekler';
   static const String yonetimKutuphaneMasalari = '/api/yonetim/kutuphane-masalari';
+  static const String ringHatlari = '/api/ring/hatlar';
+  static String ringSeferleri(int hatId) => '/api/ring/hatlar/$hatId/seferler';
+  static String ringSiradaki(int durakId) => '/api/ring/duraklar/$durakId/siradaki';
   static const String kutuphaneMasalar = '/api/kutuphane/masalar';
   static const String kutuphaneDoluluk = '/api/kutuphane/doluluk';
   static const String rezervasyonlarim = '/api/kutuphane/rezervasyonlarim';

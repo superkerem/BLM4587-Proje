@@ -19,6 +19,7 @@ import 'screens/kampus/kayip_esya_detay_ekrani.dart';
 import 'screens/kampus/kayip_esya_ekrani.dart';
 import 'screens/kampus/kayip_esya_form_ekrani.dart';
 import 'screens/kampus/kutuphane_ekrani.dart';
+import 'screens/kampus/ring_ekrani.dart';
 import 'screens/kampus/yemekhane_ekrani.dart';
 import 'screens/kayit_ekrani.dart';
 import 'screens/yonetim/duyuru_form_ekrani.dart';
@@ -131,6 +132,7 @@ class _KampusPortaliAppState extends State<KampusPortaliApp> {
       } else {
         ekran = switch (ad) {
           '/kampus/harita' => HaritaEkrani(seciliMekanId: ayarlar.arguments is int ? ayarlar.arguments as int : null),
+          '/kampus/ring' => RingEkrani(seciliHatId: ayarlar.arguments is int ? ayarlar.arguments as int : null),
           '/kampus/derslik-bul' => const DerslikBulEkrani(),
           '/kampus/kutuphane' => const KutuphaneEkrani(),
           '/kampus/yemekhane' => const YemekhaneEkrani(),

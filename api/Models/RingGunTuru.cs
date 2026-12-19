@@ -8,8 +8,11 @@ namespace api.Models
         [Display(Name = "Hafta İçi")]
         HaftaIci,
 
-        [Display(Name = "Hafta Sonu")]
-        HaftaSonu
+        [Display(Name = "Cumartesi")]
+        Cumartesi,
+
+        [Display(Name = "Pazar")]
+        Pazar
     }
 
     public static class RingGunTuruUzantilari
@@ -18,9 +21,11 @@ namespace api.Models
             typeof(RingGunTuru).GetMember(gun.ToString())[0]
                 .GetCustomAttribute<DisplayAttribute>()?.Name ?? gun.ToString();
 
-        public static RingGunTuru GunTuru(this DateOnly tarih) =>
-            tarih.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
-                ? RingGunTuru.HaftaSonu
-                : RingGunTuru.HaftaIci;
+        public static RingGunTuru GunTuru(this DateOnly tarih) => tarih.DayOfWeek switch
+        {
+            DayOfWeek.Saturday => RingGunTuru.Cumartesi,
+            DayOfWeek.Sunday => RingGunTuru.Pazar,
+            _ => RingGunTuru.HaftaIci
+        };
     }
 }

@@ -7,9 +7,12 @@ import 'package:latlong2/latlong.dart';
 import '../../core/moduller.dart';
 import '../../core/tema.dart';
 import '../../models/mekan.dart';
+import '../../models/ring.dart';
 import '../../services/kampus_servisi.dart';
+import '../../services/ring_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/ring_ogeleri.dart';
 
 class HaritaEkrani extends StatefulWidget {
   const HaritaEkrani({super.key, this.seciliMekanId});
@@ -27,6 +30,15 @@ class _BinaRenkleri {
   final Color onDuvar;
   final Color yanDuvar;
   final Color kenar;
+}
+
+class _HaritaDuragi {
+  const _HaritaDuragi({required this.id, required this.ad, required this.konum, required this.hatlar});
+
+  final int id;
+  final String ad;
+  final LatLng konum;
+  final List<RingHatti> hatlar;
 }
 
 class _HaritaEkraniState extends State<HaritaEkrani> {
@@ -77,10 +89,12 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
   final _etiketlerGorunur = ValueNotifier<bool>(false);
 
   List<Mekan> _mekanlar = [];
+  List<RingHatti> _ringHatlari = [];
   bool _yukleniyor = true;
   Object? _hata;
   MekanTuru? _filtre;
   Mekan? _secili;
+  _HaritaDuragi? _seciliDurak;
 
   List<Polygon> _cokgenler = [];
   String? _cokgenAnahtari;
@@ -104,11 +118,20 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
     });
     try {
       final mekanlar = await KampusServisi.mekanlar();
+      var ringHatlari = const <RingHatti>[];
+      try {
+        ringHatlari = await RingServisi.hatlar();
+      } catch (_) {
+        ringHatlari = const [];
+      }
       if (!mounted) return;
       setState(() {
         _mekanlar = mekanlar;
+        _ringHatlari = ringHatlari;
         _secili = _mekanBul(widget.seciliMekanId);
-        _etiketlerGorunur.value = (_secili != null ? _secimYakinligi : _ilkYakinlik) >= _etiketYakinligi;
+        _seciliDurak = _secili == null ? _durakBul(widget.seciliMekanId) : null;
+        final yakinlasti = _secili != null || _seciliDurak != null;
+        _etiketlerGorunur.value = (yakinlasti ? _secimYakinligi : _ilkYakinlik) >= _etiketYakinligi;
         _yukleniyor = false;
       });
     } catch (hata) {
@@ -122,13 +145,47 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
 
   Mekan? _mekanBul(int? id) {
     if (id == null) return null;
-    for (final mekan in _mekanlar) {
-      if (mekan.id == id && !mekan.adsizMi) return mekan;
+    for (final mekan in _adliMekanlar) {
+      if (mekan.id == id) return mekan;
     }
     return null;
   }
 
-  List<Mekan> get _adliMekanlar => _mekanlar.where((m) => !m.adsizMi).toList();
+  List<RingHatti> _durakHatlari(int durakId) =>
+      _ringHatlari.where((h) => h.duraklar.any((d) => d.id == durakId)).toList();
+
+  _HaritaDuragi? _durakBul(int? id) {
+    if (id == null) return null;
+    for (final hat in _ringHatlari) {
+      for (final durak in hat.duraklar) {
+        if (durak.id == id) {
+          return _HaritaDuragi(id: durak.id, ad: durak.ad, konum: durak.konum, hatlar: _durakHatlari(durak.id));
+        }
+      }
+    }
+    for (final mekan in _mekanlar) {
+      if (mekan.id == id && mekan.tur == MekanTuru.ringDuragi && !mekan.adsizMi) {
+        return _HaritaDuragi(id: mekan.id, ad: mekan.ad!, konum: mekan.konum, hatlar: const []);
+      }
+    }
+    return null;
+  }
+
+  List<_HaritaDuragi> get _kampusDuraklari {
+    final duraklar = <int, _HaritaDuragi>{};
+    for (final hat in _ringHatlari) {
+      for (final durak in hat.duraklar) {
+        if (durak.kampus && !duraklar.containsKey(durak.id)) {
+          duraklar[durak.id] =
+              _HaritaDuragi(id: durak.id, ad: durak.ad, konum: durak.konum, hatlar: _durakHatlari(durak.id));
+        }
+      }
+    }
+    return duraklar.values.toList();
+  }
+
+  List<Mekan> get _adliMekanlar =>
+      _mekanlar.where((m) => !m.adsizMi && m.tur != MekanTuru.ringDuragi).toList();
 
   List<MekanTuru> get _filtreTurleri {
     final mevcut = _adliMekanlar.map((m) => m.tur).toSet();
@@ -253,11 +310,28 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
   }
 
   void _sec(Mekan? mekan, {bool tasi = false}) {
-    setState(() => _secili = mekan);
+    setState(() {
+      _secili = mekan;
+      _seciliDurak = null;
+    });
     if (mekan != null && tasi) {
       final yakinlik = math.max(_haritaKontrolcusu.camera.zoom, _secimYakinligi);
       _haritaKontrolcusu.move(_catiMerkezi(mekan), yakinlik);
     }
+  }
+
+  void _durakSec(_HaritaDuragi? durak) {
+    setState(() {
+      _seciliDurak = durak;
+      _secili = null;
+    });
+  }
+
+  LatLngBounds get _haritaSiniri {
+    final sinir = LatLngBounds(_kampusSiniri.southWest, _kampusSiniri.northEast);
+    final durak = _seciliDurak;
+    if (durak != null && !_kampusSiniri.contains(durak.konum)) sinir.extend(durak.konum);
+    return sinir;
   }
 
   void _filtreSec(MekanTuru? tur) {
@@ -362,51 +436,105 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
 
   Widget _harita() {
     final secili = _secili;
-    final baslangicYakinligi = secili != null ? _secimYakinligi : _ilkYakinlik;
+    final seciliDurak = _seciliDurak;
+    final baslangicYakinligi = secili != null || seciliDurak != null ? _secimYakinligi : _ilkYakinlik;
+    final baslangicMerkezi = secili != null
+        ? _catiMerkezi(secili)
+        : seciliDurak != null
+            ? seciliDurak.konum
+            : _kampusMerkezi;
+    final kampusDuraklari = _kampusDuraklari;
+    final isaretliDuraklar = [
+      ...kampusDuraklari,
+      if (seciliDurak != null && !kampusDuraklari.any((d) => d.id == seciliDurak.id)) seciliDurak,
+    ];
 
-    return Stack(
-      children: [
-        FlutterMap(
-          mapController: _haritaKontrolcusu,
-          options: MapOptions(
-            initialCenter: secili != null ? _catiMerkezi(secili) : _kampusMerkezi,
-            initialZoom: baslangicYakinligi,
-            minZoom: 15,
-            maxZoom: 19.5,
-            backgroundColor: Renkler.arka,
-            cameraConstraint: CameraConstraint.containCenter(bounds: _kampusSiniri),
-            interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
-            onTap: (_, nokta) => _sec(_dokunulanMekan(nokta)),
-            onPositionChanged: (kamera, _) => _yakinlikDegisti(kamera.zoom),
-          ),
+    return LayoutBuilder(
+      builder: (context, kisitlar) {
+        final yana = kisitlar.maxWidth > kisitlar.maxHeight && kisitlar.maxWidth >= 560;
+        final Widget? kart = secili != null
+            ? _BinaKarti(mekan: secili, onKapat: () => _sec(null))
+            : seciliDurak != null
+                ? _DurakBilgiKarti(durak: seciliDurak, onKapat: () => _durakSec(null))
+                : null;
+
+        return Stack(
           children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.example.mobile',
-              maxNativeZoom: 19,
-            ),
-            PolygonLayer(polygons: _cokgenleriGetir(), simplificationTolerance: 0, polygonCulling: false),
-            ValueListenableBuilder<bool>(
-              valueListenable: _etiketlerGorunur,
-              builder: (context, gorunur, _) => MarkerLayer(
-                markers: gorunur ? _etiketler() : const [],
+            _haritaKatmani(baslangicMerkezi, baslangicYakinligi, isaretliDuraklar),
+            if (kart != null && yana)
+              Positioned(
+                top: 12,
+                right: 12,
+                bottom: 28,
+                width: math.min(360, kisitlar.maxWidth * 0.45),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: SingleChildScrollView(child: kart),
+                ),
+              )
+            else if (kart != null)
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 32,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 520, maxHeight: kisitlar.maxHeight * 0.6),
+                    child: SingleChildScrollView(child: kart),
+                  ),
+                ),
               ),
-            ),
-            const SimpleAttributionWidget(source: Text('OpenStreetMap katkıcıları')),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _haritaKatmani(LatLng merkez, double yakinlik, List<_HaritaDuragi> duraklar) {
+    return FlutterMap(
+      mapController: _haritaKontrolcusu,
+      options: MapOptions(
+        initialCenter: merkez,
+        initialZoom: yakinlik,
+        minZoom: 15,
+        maxZoom: 19.5,
+        backgroundColor: Renkler.arka,
+        cameraConstraint: CameraConstraint.containCenter(bounds: _haritaSiniri),
+        interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+        onTap: (_, nokta) => _sec(_dokunulanMekan(nokta)),
+        onPositionChanged: (kamera, _) => _yakinlikDegisti(kamera.zoom),
+      ),
+      children: [
+        TileLayer(
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.example.mobile',
+          maxNativeZoom: 19,
+        ),
+        PolygonLayer(polygons: _cokgenleriGetir(), simplificationTolerance: 0, polygonCulling: false),
+        ValueListenableBuilder<bool>(
+          valueListenable: _etiketlerGorunur,
+          builder: (context, gorunur, _) => MarkerLayer(
+            markers: gorunur ? _etiketler() : const [],
+          ),
+        ),
+        MarkerLayer(
+          markers: [
+            for (final durak in duraklar)
+              Marker(
+                point: durak.konum,
+                width: 26,
+                height: 26,
+                child: GestureDetector(
+                  onTap: () => _durakSec(durak),
+                  child: Tooltip(
+                    message: durak.ad,
+                    child: DurakIsareti(secili: durak.id == _seciliDurak?.id),
+                  ),
+                ),
+              ),
           ],
         ),
-        if (secili != null)
-          Positioned(
-            left: 12,
-            right: 12,
-            bottom: 32,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: _BinaKarti(mekan: secili, onKapat: () => _sec(null)),
-              ),
-            ),
-          ),
+        const SimpleAttributionWidget(source: Text('OpenStreetMap katkıcıları')),
       ],
     );
   }
@@ -564,6 +692,77 @@ class _BinaKarti extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DurakBilgiKarti extends StatelessWidget {
+  const _DurakBilgiKarti({required this.durak, required this.onKapat});
+
+  final _HaritaDuragi durak;
+  final VoidCallback onKapat;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Renkler.yuzey,
+      elevation: 3,
+      shadowColor: const Color(0x330F2346),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Tema.kose),
+        side: const BorderSide(color: Renkler.kenar),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    durak.ad,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Renkler.yazi),
+                  ),
+                ),
+                IconButton(tooltip: 'Kapat', icon: const Icon(Icons.close), onPressed: onKapat),
+              ],
+            ),
+            const Rozet(metin: 'Ring durağı', arkaPlan: Renkler.vurguAcik, yaziRengi: Renkler.vurgu),
+            const SizedBox(height: 12),
+            if (durak.hatlar.isEmpty)
+              const Text('Bu duraktan geçen hat bilgisi yok.', style: TextStyle(color: Renkler.yaziSoluk))
+            else ...[
+              const Text(
+                'Geçen hatlar',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Renkler.yaziSoluk),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final hat in durak.hatlar)
+                    HatRozeti(
+                      hat: hat,
+                      onTap: () => Navigator.pushNamed(context, '/kampus/ring', arguments: hat.id),
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FilledButton.icon(
+                onPressed: () => Navigator.pushNamed(context, '/kampus/ring'),
+                icon: const Icon(Icons.directions_bus),
+                label: const Text('Ring Seferleri sayfasına git'),
+              ),
+            ),
           ],
         ),
       ),

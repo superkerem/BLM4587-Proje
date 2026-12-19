@@ -8,6 +8,7 @@ import '../../services/masa_yonetimi_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 import 'masalar_ekrani.dart';
 
 class MasaFormEkrani extends StatefulWidget {
@@ -92,7 +93,7 @@ class _MasaFormEkraniState extends State<MasaFormEkrani> {
     return Scaffold(
       appBar: AppBar(title: Text(_duzenlemeMi ? 'Masayı Düzenle' : 'Masa Ekle')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: sayfaDolgusu(context),
         children: [
           PanelKart(
             child: Form(
