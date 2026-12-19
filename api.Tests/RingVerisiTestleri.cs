@@ -22,7 +22,7 @@ namespace api.Tests
         }
 
         [Fact]
-        public async Task Iki_hat_ve_sefer_saatleri_eklenir()
+        public async Task Ego_hatlari_ve_sefer_saatleri_eklenir()
         {
             var hatlar = await VeritabanindanAsync(c => c.RingHatlari
                 .Include(h => h.Duraklar)
@@ -30,17 +30,17 @@ namespace api.Tests
                 .OrderBy(h => h.Id)
                 .ToListAsync());
 
-            Assert.Equal(new[] { "Ring 1 - Kampüs İçi", "Ring 2 - Teknokent" }, hatlar.Select(h => h.Ad));
-            Assert.Equal(5, hatlar[0].Duraklar.Count);
-            Assert.Equal(4, hatlar[1].Duraklar.Count);
+            Assert.Equal(18, hatlar.Count);
+            Assert.Equal("101 Gölbaşı-Haymana Yolu-Bahçelievler", hatlar[0].Ad);
+            Assert.Equal(86, hatlar[0].Duraklar.Count);
+            Assert.Equal(96, hatlar[1].Duraklar.Count);
 
-            // Ring 1: hafta içi 07:30-21:30 20 dakikada bir (43), hafta sonu 09:00-19:00 saatte bir (11).
-            Assert.Equal(43, hatlar[0].Seferler.Count(s => s.GunTuru == RingGunTuru.HaftaIci));
-            Assert.Equal(11, hatlar[0].Seferler.Count(s => s.GunTuru == RingGunTuru.HaftaSonu));
+            Assert.Equal(12, hatlar[0].Seferler.Count(s => s.GunTuru == RingGunTuru.HaftaIci));
+            Assert.Equal(9, hatlar[0].Seferler.Count(s => s.GunTuru == RingGunTuru.Cumartesi));
+            Assert.Equal(7, hatlar[0].Seferler.Count(s => s.GunTuru == RingGunTuru.Pazar));
 
-            // Ring 2 hafta sonu çalışmaz.
-            Assert.Equal(24, hatlar[1].Seferler.Count);
-            Assert.DoesNotContain(hatlar[1].Seferler, s => s.GunTuru == RingGunTuru.HaftaSonu);
+            Assert.Equal(2, hatlar[1].Seferler.Count);
+            Assert.All(hatlar[1].Seferler, s => Assert.Equal(RingGunTuru.HaftaIci, s.GunTuru));
         }
 
         [Fact]
@@ -54,8 +54,9 @@ namespace api.Tests
 
             Assert.All(duraklar, d => Assert.Equal(MekanTuru.RingDuragi, d.Mekan!.Tur));
             Assert.All(duraklar, d => Assert.Contains("\"Point\"", d.Mekan!.Geometri));
-            Assert.Equal("Yurtlar Ring Durağı", duraklar[0].Mekan!.Ad);
-            Assert.Equal(new[] { 0, 3, 7, 11, 14 }, duraklar.Select(d => d.DakikaFarki));
+            Assert.Equal("Gölbaşı Hareket Noktası (14043)", duraklar[0].Mekan!.Ad);
+            Assert.Equal(86, duraklar.Count);
+            Assert.Equal(new[] { 0, 0, 1, 1, 2, 2 }, duraklar.Take(6).Select(d => d.DakikaFarki));
         }
 
         [Fact]
@@ -68,11 +69,11 @@ namespace api.Tests
         }
 
         [Fact]
-        public void Cumartesi_ve_pazar_hafta_sonu_sayilir()
+        public void Cumartesi_ve_pazar_ayri_gun_turudur()
         {
             Assert.Equal(RingGunTuru.HaftaIci, new DateOnly(2026, 12, 18).GunTuru());
-            Assert.Equal(RingGunTuru.HaftaSonu, new DateOnly(2026, 12, 19).GunTuru());
-            Assert.Equal(RingGunTuru.HaftaSonu, new DateOnly(2026, 12, 20).GunTuru());
+            Assert.Equal(RingGunTuru.Cumartesi, new DateOnly(2026, 12, 19).GunTuru());
+            Assert.Equal(RingGunTuru.Pazar, new DateOnly(2026, 12, 20).GunTuru());
         }
 
         [Fact]
@@ -83,8 +84,8 @@ namespace api.Tests
             var durakSayisi = await VeritabanindanAsync(c => c.Mekanlar.CountAsync(m => m.Tur == MekanTuru.RingDuragi));
             var seferSayisi = await VeritabanindanAsync(c => c.RingSeferleri.CountAsync());
 
-            Assert.Equal(6, durakSayisi);
-            Assert.Equal(78, seferSayisi);
+            Assert.Equal(260, durakSayisi);
+            Assert.Equal(764, seferSayisi);
         }
     }
 }
