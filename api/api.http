@@ -524,6 +524,34 @@ Content-Type: application/json
   "aktifMi": true
 }
 
+### Ring hatları, sıralı durakları ve kalkış saatleri
+GET {{api_HostAddress}}/api/ring/hatlar
+Authorization: Bearer {{giris.response.body.token}}
+
+### Bir hattın bugünkü seferleri ve her durağa varış saatleri (gun verilmezse bugün)
+GET {{api_HostAddress}}/api/ring/hatlar/12/seferler
+Authorization: Bearer {{giris.response.body.token}}
+
+### Bir hattın cumartesi seferleri (gun: hafta-ici, cumartesi, pazar)
+GET {{api_HostAddress}}/api/ring/hatlar/12/seferler?gun=cumartesi
+Authorization: Bearer {{giris.response.body.token}}
+
+### Geçersiz gün (400 ve gun alan hatası beklenir)
+GET {{api_HostAddress}}/api/ring/hatlar/12/seferler?gun=bayram
+Authorization: Bearer {{giris.response.body.token}}
+
+### Bilinmeyen hat (404 beklenir)
+GET {{api_HostAddress}}/api/ring/hatlar/999/seferler
+Authorization: Bearer {{giris.response.body.token}}
+
+### Bir duraktan geçen hatlar ve sıradaki sefer (durak id'si /api/ring/hatlar yanıtındaki duraklar[].id)
+GET {{api_HostAddress}}/api/ring/duraklar/40/siradaki
+Authorization: Bearer {{giris.response.body.token}}
+
+### Bilinmeyen durak (404 beklenir)
+GET {{api_HostAddress}}/api/ring/duraklar/999999/siradaki
+Authorization: Bearer {{giris.response.body.token}}
+
 ### 401: token olmadan korumalı uç nokta
 GET {{api_HostAddress}}/api/yonetim/kullanicilar
 
