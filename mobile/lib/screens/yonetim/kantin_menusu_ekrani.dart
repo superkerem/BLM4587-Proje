@@ -6,6 +6,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/yemekhane_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 class KantinMenusuEkrani extends StatefulWidget {
   const KantinMenusuEkrani({super.key});
@@ -101,7 +102,7 @@ class _KantinMenusuEkraniState extends State<KantinMenusuEkrani> {
             onRefresh: _yenile,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+              padding: sayfaDolgusu(context, alt: 88),
               children: [
                 const SayfaBasligi(
                   baslik: 'Kantin Menüsü',

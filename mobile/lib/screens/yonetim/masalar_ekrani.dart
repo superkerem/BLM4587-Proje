@@ -6,6 +6,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/masa_yonetimi_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 class MasalarEkrani extends StatefulWidget {
   const MasalarEkrani({super.key});
@@ -63,7 +64,7 @@ class _MasalarEkraniState extends State<MasalarEkrani> {
         onRefresh: _yenile,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+          padding: sayfaDolgusu(context, alt: 88),
           children: [
             const SayfaBasligi(
               baslik: 'Kütüphane Masaları',

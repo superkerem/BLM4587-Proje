@@ -6,6 +6,7 @@ import '../../services/api_istemcisi.dart';
 import '../../services/yemekhane_servisi.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 class KantinUrunuFormEkrani extends StatefulWidget {
   const KantinUrunuFormEkrani({super.key, this.urun, this.mekanId});
@@ -84,7 +85,7 @@ class _KantinUrunuFormEkraniState extends State<KantinUrunuFormEkrani> {
     return Scaffold(
       appBar: AppBar(title: Text(_duzenlemeMi ? 'Ürünü Düzenle' : 'Ürün Ekle')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: sayfaDolgusu(context),
         children: [
           PanelKart(
             child: Form(

@@ -6,6 +6,7 @@ import '../../services/etkinlik_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/etkinlik_satiri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 class EtkinliklerEkrani extends StatefulWidget {
   const EtkinliklerEkrani({super.key});
@@ -60,7 +61,7 @@ class _EtkinliklerEkraniState extends State<EtkinliklerEkrani> {
         onRefresh: _yenile,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: sayfaDolgusu(context),
           children: [
             SayfaBasligi(baslik: 'Etkinlik Takvimi', aciklama: modul.aciklama),
             SegmentedButton<bool>(

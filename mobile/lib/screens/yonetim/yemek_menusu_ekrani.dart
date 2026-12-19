@@ -8,6 +8,7 @@ import '../../services/yemekhane_servisi.dart';
 import '../../widgets/durum_ogeleri.dart';
 import '../../widgets/form_ogeleri.dart';
 import '../../widgets/panel_ogeleri.dart';
+import '../../widgets/sayfa_dolgusu.dart';
 
 const _enBuyukDosya = 2 * 1024 * 1024;
 
@@ -171,7 +172,7 @@ class _YemekMenusuEkraniState extends State<YemekMenusuEkrani> {
         onRefresh: _ozetiYenile,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: sayfaDolgusu(context),
           children: [
             const SayfaBasligi(
               baslik: 'Yemek Menüsü',
