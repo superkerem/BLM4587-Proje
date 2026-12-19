@@ -26,6 +26,13 @@ class Moduller {
     aciklama: 'Fakülteleri ve önemli noktaları harita üzerinde görün.',
   );
 
+  static const ring = Modul(
+    baslik: 'Ring Seferleri',
+    ikon: Icons.directions_bus,
+    rota: '/kampus/ring',
+    aciklama: 'Gölbaşı yerleşkesinden geçen EGO hatlarının duraklarını ve saatlerini görün.',
+  );
+
   static const derslikBul = Modul(
     baslik: 'Derslik Bulucu',
     ikon: Icons.meeting_room,
@@ -61,5 +68,5 @@ class Moduller {
     aciklama: 'Kaybettiğiniz eşyaları bildirin, bulunan eşyaları inceleyin.',
   );
 
-  static const hepsi = [harita, derslikBul, kutuphane, yemekhane, etkinlikler, kayipEsya];
+  static const hepsi = [harita, ring, derslikBul, kutuphane, yemekhane, etkinlikler, kayipEsya];
 }
