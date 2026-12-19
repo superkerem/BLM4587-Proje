@@ -189,10 +189,59 @@ benzersizdir. Masalar silinmez, kapatılır; kapalı masalar öğrencinin masa l
 ### Ring Seferleri ve Testler (9. Hafta)
 
 Ring hatları üç tabloda tutulur: `RingHatlari` (hat adı, renk, açıklama), `RingHattiDuraklari` (hattın hangi duraktan
-kaçıncı sırada ve ilk kalkıştan kaç dakika sonra geçtiği) ve `RingSeferleri` (ilk duraktan kalkış saati, hafta içi /
-hafta sonu). Duraklar haritadaki `RingDuragi` türündeki mekanlardır. `RingSeferleri` migration'ından sonra API ilk
-açılışta `api/Data/Tohum/ring_seferleri.json` dosyasındaki 6 durağı, 2 hattı ve 78 seferi ekler (örnek veridir,
-gerçek tarife değildir).
+kaçıncı sırada ve ilk kalkıştan kaç dakika sonra geçtiği) ve `RingSeferleri` (ilk duraktan kalkış saati; hafta içi,
+cumartesi ya da pazar). Duraklar haritadaki `RingDuragi` türündeki mekanlardır; durak adı "Ad (EGO durak no)"
+biçimindedir. API açılışta `api/Data/Tohum/ring_seferleri.json` dosyasından Gölbaşı yerleşkesinden geçen EGO
+hatlarını ekler: 260 durak, 18 hat, 1071 hat-durak kaydı ve 764 sefer. Kalkış saatleri EGO hareket saatlerinden
+alınmıştır, ara durak saatleri yol mesafesine göre tahminidir. `EgoHatlari` migration'ı eski örnek ring verisini
+(2 hat, 78 sefer, 6 durak) siler, böylece EGO verisi mevcut veritabanlarına da girer.
+
+Ring uç noktaları (giriş gerekir):
+
+| Uç nokta | Açıklama |
+|---|---|
+| `GET /api/ring/hatlar` | Hatlar, sıralı durakları ve günlere göre kalkış saatleri |
+| `GET /api/ring/hatlar/{id}/seferler?gun=hafta-ici\|cumartesi\|pazar` | Seferler ve her durağa varış saatleri (gün verilmezse bugün) |
+| `GET /api/ring/duraklar/{id}/siradaki` | Duraktan geçen her hat için sıradaki otobüs ve kalan dakika |
+
+Geçersiz gün 400, bilinmeyen hat ya da durak 404 döner. Saatler Türkiye saatiyle `SS:dd` biçimindedir.
+
+Mobil uygulamada Ring Seferleri ekranı kampüsten sıradaki otobüsleri, hat numarasına göre gruplanmış hatları, seçili
+hattın duraklarını ve güzergahını gösterir. Güzergah çizgileri `mobile/assets/data/hat-guzergahlari.txt` dosyasından
+okunur. Kampüsteki 12 ring durağı Kampüs Haritası'nda otobüs ikonuyla görünür.
+
+#### Ekran boyutu testleri
+
+Aşağıdaki tablolar henüz doldurulmadı; yalnızca emülatörde gerçekten çalıştırılıp görülen sonuçlar yazılacak.
+
+Nasıl test edilir:
+
+1. Android Studio'da Device Manager'dan Pixel 4a, Pixel 7 Pro ve Pixel Tablet emülatörlerini oluştur.
+2. API'yi başlat, `mobile` klasöründe `flutter run -d <emülatör>` ile uygulamayı aç.
+3. Her cihazda şu ekranları dikey ve yatay olarak aç: harita, derslik bulucu, ders seçimi, kütüphane,
+   rezervasyonlarım, etkinlikler, ring, ders/masa yönetimi, yemek menüsü/kantin yönetimi.
+4. Sarı-siyah taşma şeridi, sığmayan buton ve kesilen yazı olup olmadığına bak.
+5. Yatay harita ekranında bilgi kartının yanda açıldığını; tablette ve yatayda ring ekranında liste ile haritanın
+   yan yana durduğunu kontrol et.
+6. Sonucu ilgili cihazın tablosuna yaz.
+
+Pixel 4a
+
+| Ekran | Sorun | Düzeltildi mi |
+|---|---|---|
+| | | |
+
+Pixel 7 Pro
+
+| Ekran | Sorun | Düzeltildi mi |
+|---|---|---|
+| | | |
+
+Pixel Tablet
+
+| Ekran | Sorun | Düzeltildi mi |
+|---|---|---|
+| | | |
 
 API testleri gerçek PostgreSQL üzerinde, ayrı bir test veritabanında çalışır. Bağlantı bilgisi API'nin User
 Secrets'ından okunur ve veritabanı adının sonuna `_Test` eklenir (ör. `KampusPortaliMobilDb_Test`); her çalıştırmada
