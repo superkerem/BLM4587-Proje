@@ -40,14 +40,18 @@ flutter run -d <device_id>
 
 ## API Adresini Ayarla
 
-Uygulama, backend API'sine bağlanmak için `lib/core/constants/api_constants.dart` içindeki `ApiSabitleri.baseUrl` adresini kullanır.
 **Önce `api/` klasöründe Web API'yi başlatman gerekir** (bkz. [ana README](../README.md)).
+
+API adresi uygulamanın içinden seçilir: giriş ekranındaki ya da yan menüdeki **Sunucu Ayarı**. Adres kaydedilmemişse
+aşağıdaki varsayılanlar kullanılır (`lib/core/constants/api_constants.dart`):
 
 | Senaryo | API Adresi | Nasıl |
 |---|---|---|
 | Android Emülatör | `http://10.0.2.2:5135` | Varsayılan, bir şey yapma |
 | iOS Simulator | `http://localhost:5135` | Varsayılan, bir şey yapma |
-| Gerçek Cihaz | `http://<bilgisayarın-IP>:5135` | `flutter run --dart-define=API_URL=http://192.168.1.X:5135` |
+| Gerçek Cihaz | `http://<bilgisayarın-IP>:5135` | Sunucu Ayarı ekranına yaz ya da `flutter run --dart-define=API_URL=http://192.168.1.X:5135` |
+
+İmzalı release APK oluşturma adımları ana README'nin "Release APK" bölümündedir.
 
 ---
 

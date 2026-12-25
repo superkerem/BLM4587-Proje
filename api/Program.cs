@@ -1,4 +1,5 @@
 using System.Text;
+using System.Threading.RateLimiting;
 using api.Data;
 using api.Dtos;
 using api.Models;
@@ -6,6 +7,7 @@ using api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -129,6 +131,39 @@ builder.Services.AddCors(options =>
         .AllowAnyMethod());
 });
 
+// Giriş ve kayıt uç noktalarında deneme sınırı: aynı IP adresinden belirli sürede en fazla
+// "GirisSiniri:IzinSayisi" istek kabul edilir, fazlası 429 alır. Hesap kilitleme (5 hatalı şifre)
+// tek bir hesabı korur; bu sınır ise çok sayıda farklı hesabın aynı yerden denenmesini engeller.
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy(GirisSiniri.PolitikaAdi, context =>
+    {
+        var ayarlar = context.RequestServices.GetRequiredService<IConfiguration>();
+        var izinSayisi = ayarlar.GetValue("GirisSiniri:IzinSayisi", 10);
+        var sureSaniye = ayarlar.GetValue("GirisSiniri:SureSaniye", 60);
+        var ip = context.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor";
+
+        return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = izinSayisi,
+            Window = TimeSpan.FromSeconds(sureSaniye),
+            QueueLimit = 0
+        });
+    });
+
+    options.OnRejected = async (context, iptal) =>
+    {
+        var bekleme = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var sure)
+            ? (int)Math.Ceiling(sure.TotalSeconds)
+            : 60;
+
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        context.HttpContext.Response.Headers.RetryAfter = bekleme.ToString();
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new HataYaniti($"Çok fazla deneme yapıldı. Lütfen {bekleme} saniye sonra tekrar deneyin."), iptal);
+    };
+});
+
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
@@ -160,6 +195,8 @@ if (app.Environment.IsDevelopment())
 {
     app.UseCors("GelistirmeCors");
 }
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

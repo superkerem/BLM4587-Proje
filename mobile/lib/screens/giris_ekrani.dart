@@ -120,6 +120,12 @@ class _GirisEkraniState extends State<GirisEkrani> {
                 ),
               ],
             ),
+            TextButton.icon(
+              onPressed: _yukleniyor ? null : () => Navigator.pushNamed(context, '/ayarlar/sunucu'),
+              icon: const Icon(Icons.settings_outlined, size: 18),
+              label: const Text('Sunucu Ayarı'),
+              style: TextButton.styleFrom(foregroundColor: Renkler.yaziSoluk),
+            ),
           ],
         ),
       ),

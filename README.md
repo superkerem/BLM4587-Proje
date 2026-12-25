@@ -2,6 +2,15 @@
 
 BLM4587 IOS İle Mobil Uygulama Geliştirme I Dönem Projesi: Ankara Üniversitesi Kampüs Portalı (AÜ Hub)
 
+Öğrencilerin kampüs hizmetlerine tek uygulamadan ulaştığı mobil portal: duyurular, kampüs haritası ve derslik bulucu,
+ders programı ve sınav takvimi, kütüphane masa rezervasyonu, yemekhane menüsü ve kantin, etkinlikler, kayıp eşya
+panosu ve EGO ring seferleri. Yöneticiler aynı uygulamadan duyuru, etkinlik, sınav, ders, masa, menü ve kantin
+içeriğini yönetir.
+
+**Hızlı başlangıç:** PostgreSQL'i kur → [API'yi kur ve başlat](#web-api-kurulumu) → [mobil uygulamayı çalıştır](#mobil-uygulama-kurulumu).
+Gerçek telefonda denemek için [release APK](#release-apk) oluşturulur ve API adresi uygulamadaki
+**Sunucu Ayarı** ekranından girilir.
+
 ---
 
 ## Proje Yapısı
@@ -75,7 +84,49 @@ dotnet run
 ```
 
 API varsayılan olarak `http://localhost:5135` adresinde çalışır (`Properties/launchSettings.json`).
-OpenAPI belgesi: `http://localhost:5135/openapi/v1.json`. Uç noktaları denemek için `api/api.http` dosyası kullanılabilir.
+
+- **Swagger arayüzü:** `http://localhost:5135/swagger` (yalnızca Development ortamında açılır). Önce
+  `POST /api/hesap/giris` ile token alınır, sağ üstteki **Authorize** düğmesine token yapıştırılır, sonra korumalı
+  uç noktalar denenir.
+- OpenAPI belgesi: `http://localhost:5135/openapi/v1.json`. Uç noktaları denemek için `api/api.http` dosyası da kullanılabilir.
+- API'nin ayakta olduğunu görmek için: `GET http://localhost:5135/api/durum` (giriş gerekmez).
+
+> **Telefondan bağlanmak için** API'yi bütün ağ arayüzlerinde dinleyecek şekilde başlat:
+> `dotnet run --urls http://0.0.0.0:5135`. Windows Güvenlik Duvarı soru sorarsa "Özel ağlar" için izin ver.
+> Telefon ve bilgisayar aynı Wi-Fi ağında olmalıdır. Bilgisayarın IP adresi `ipconfig` komutunda
+> "IPv4 Address" satırındadır.
+
+### Tüm Uç Noktalar
+
+Uygulamadaki her uç nokta Swagger'da listelenir (toplam 67). Ayrıntılı açıklamalar aşağıdaki haftalık bölümlerdedir.
+`{id}` yerine kaydın numarası yazılır. **Yetki** sütunu: *Herkes* giriş gerektirmez, *Giriş* geçerli bir token ister,
+*Yönetici* `Yonetici` rolü ister (öğrenci 403 alır).
+
+| Modül | Uç noktalar | Yetki |
+|---|---|---|
+| Durum | `GET /api/durum` | Herkes |
+| Hesap | `POST /api/hesap/kayit`, `POST /api/hesap/giris` (deneme sınırlı) | Herkes |
+| Hesap | `GET /api/hesap/ben` | Giriş |
+| Kullanıcı yönetimi | `GET /api/yonetim/kullanicilar`, `PUT /api/yonetim/kullanicilar/{id}/rol` | Yönetici |
+| Duyurular | `GET /api/duyurular`, `GET /api/duyurular/{id}` | Giriş |
+| Duyurular | `POST /api/duyurular`, `PUT /api/duyurular/{id}`, `DELETE /api/duyurular/{id}` | Yönetici |
+| Kampüs haritası | `GET /api/mekanlar`, `GET /api/mekanlar/{id}` | Giriş |
+| Ders programı | `GET /api/ders-programi`, `GET /api/derslerim`, `PUT /api/derslerim` | Giriş |
+| Ders yönetimi | `GET/POST /api/yonetim/dersler`, `GET/PUT/DELETE /api/yonetim/dersler/{id}`, `GET /api/yonetim/dersler/secenekler` | Yönetici |
+| Sınavlar | `GET /api/sinavlar?dersKodlari=` | Giriş |
+| Sınav yönetimi | `GET/POST /api/yonetim/sinavlar`, `GET/PUT/DELETE /api/yonetim/sinavlar/{id}` | Yönetici |
+| Kütüphane | `GET /api/kutuphane/doluluk`, `GET /api/kutuphane/masalar`, `GET /api/kutuphane/rezervasyonlarim`, `POST /api/kutuphane/rezervasyonlar`, `DELETE /api/kutuphane/rezervasyonlar/{id}`, `POST /api/kutuphane/rezervasyonlar/{id}/bosalt` | Giriş (iptal ve boşaltma yalnız sahibi) |
+| Masa yönetimi | `GET/POST /api/yonetim/kutuphane-masalari`, `GET/PUT /api/yonetim/kutuphane-masalari/{id}`, `PUT /api/yonetim/kutuphane-masalari/{id}/durum` | Yönetici |
+| Yemekhane ve kantin | `GET /api/yemekhane/menu`, `GET /api/yemekhane/haftalik`, `GET /api/yemekhane/kantinler`, `GET /api/yemekhane/kantinler/{id}`, `GET /api/yemekhane/binalar` | Giriş |
+| Menü yönetimi | `POST /api/yonetim/yemek-menuleri/onizleme`, `GET/POST/DELETE /api/yonetim/yemek-menuleri` | Yönetici |
+| Kantin yönetimi | `POST /api/yonetim/kantin-urunleri`, `GET/PUT/DELETE /api/yonetim/kantin-urunleri/{id}`, `POST /api/yonetim/kantin-urunleri/{id}/durum` | Yönetici |
+| Etkinlikler | `GET /api/etkinlikler?yaklasan=&topluluk=`, `GET /api/etkinlikler/{id}`, `GET /api/etkinlikler/topluluklar` | Giriş |
+| Etkinlik yönetimi | `POST /api/yonetim/etkinlikler`, `PUT/DELETE /api/yonetim/etkinlikler/{id}` | Yönetici |
+| Kayıp eşya | `GET/POST /api/kayip-esyalar`, `GET /api/kayip-esyalar/{id}` | Giriş |
+| Kayıp eşya | `PUT/DELETE /api/kayip-esyalar/{id}` | İlanın sahibi ya da Yönetici |
+| Ring seferleri | `GET /api/ring/hatlar`, `GET /api/ring/hatlar/{id}/seferler?gun=`, `GET /api/ring/duraklar/{id}/siradaki` | Giriş |
+
+Bütün hatalar aynı biçimde döner: `{ "mesaj": "...", "hatalar": { "alan": ["..."] } }`.
 
 ### Kimlik Doğrulama ve Roller (2. Hafta)
 
@@ -255,6 +306,29 @@ Testler giriş/kayıt, token olmadan 401, öğrencinin yönetim uç noktalarınd
 yetkisi, rol değiştirme ve ring örnek verisini kontrol eder. Mobil uygulamanın testleri `mobile` klasöründe
 `flutter test` ile çalışır (form doğrulamaları, giriş/kayıt ekranı ve modellerin JSON'dan okunması).
 
+### Giriş Deneme Sınırı ve Teslim Hazırlığı (10. Hafta)
+
+**Deneme sınırı (rate limiting):** `POST /api/hesap/giris` ve `POST /api/hesap/kayit` uç noktalarına aynı IP
+adresinden 60 saniyede en fazla 10 istek kabul edilir. Sınır aşılınca API `429 Too Many Requests`, `Retry-After`
+başlığı ve `{ "mesaj": "Çok fazla deneme yapıldı. Lütfen 60 saniye sonra tekrar deneyin." }` döner; mobil uygulama bu
+mesajı giriş ekranında gösterir. Sınır ASP.NET Core'un yerleşik `RateLimiter` ara katmanıyla (sabit pencere) yapılır,
+değerleri `appsettings.json` dosyasındaki `GirisSiniri` bölümünden değiştirilebilir:
+
+```json
+"GirisSiniri": { "IzinSayisi": 10, "SureSaniye": 60 }
+```
+
+Hesap kilitleme (aynı hesaba 5 hatalı şifrede 5 dakika) tek bir hesabı korur; deneme sınırı ise aynı yerden çok sayıda
+farklı hesabın denenmesini ve toplu sahte kayıt açılmasını engeller.
+
+**Sunucu durumu:** `GET /api/durum` giriş gerektirmez ve `{ "ad": "AÜ Hub API", "sunucuZamani": "..." }` döner.
+Mobil uygulamadaki Sunucu Ayarı ekranı girilen adresi bununla dener.
+
+**Son entegrasyon kontrolü (25 Aralık):** Swagger'daki 67 uç noktanın tamamı listelendi; giriş gerektiren GET uç
+noktaları yönetici token'ıyla beklenen yanıtı verdi (menüsü olmayan gün ve durak olmayan mekan için 404). Uygulamanın 22 ekranı (öğrenci modülleri, yönetim ekranları, formlar ve
+Sunucu Ayarı) yönetici hesabıyla açıldı, hata ya da taşma görülmedi. `dotnet test api.Tests` 34 test, `flutter test`
+24 test geçti.
+
 ---
 
 ## Mobil Uygulama Kurulumu
@@ -269,12 +343,52 @@ flutter run
 
 ### API Adresini Ayarla
 
-API adresi `mobile/lib/core/constants/api_constants.dart` dosyasındaki `ApiSabitleri.baseUrl` ile belirlenir:
+API adresi uygulamanın içinden değiştirilebilir: giriş ekranının altındaki **Sunucu Ayarı** bağlantısı (giriş
+yaptıktan sonra yan menüdeki **Sunucu Ayarı**). Adres yazılır, **Bağlantıyı Dene** ile `GET /api/durum` denenir,
+**Kaydet** ile cihazda saklanır (`flutter_secure_storage`). Adres değişirse açık oturum kapanır, çünkü token eski
+sunucuya aittir. **Varsayılana dön** kayıtlı adresi siler.
 
-- **Android Emülatör**: `http://10.0.2.2:5135` (varsayılan)
-- **iOS Simulator**: `http://localhost:5135` (varsayılan)
-- **Gerçek cihaz**: bilgisayarının yerel IP adresini çalıştırırken ver:
-  `flutter run --dart-define=API_URL=http://192.168.1.X:5135`
+Adres şu sırayla seçilir (`mobile/lib/core/constants/api_constants.dart`):
+
+1. Sunucu Ayarı ekranında kaydedilen adres
+2. Derlerken verilen adres: `flutter run --dart-define=API_URL=http://192.168.1.X:5135`
+3. Varsayılan: Android emülatörde `http://10.0.2.2:5135`, iOS Simulator ve web'de `http://localhost:5135`
+
+### Release APK
+
+İmza anahtarı ve parolaları **depoya girmez**: `mobile/android/key.properties` ve `*.jks` dosyaları
+`mobile/android/.gitignore` içindedir. `key.properties` yoksa release derlemesi debug anahtarıyla imzalanır
+(`flutter run --release` yine çalışır).
+
+1. İmza anahtarını oluştur (yalnızca bir kez). `keytool`, Android Studio ile birlikte gelir:
+
+   ```powershell
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkey -v -keystore "$env:USERPROFILE\auhub-release.jks" -keyalg RSA -keysize 2048 -validity 10000 -alias auhub
+   ```
+
+   Komut bir anahtar deposu şifresi ve ad/kurum bilgileri sorar. Anahtarı ve şifreyi kaybetme: aynı uygulamanın
+   güncellemesi yalnızca aynı anahtarla imzalanabilir.
+2. `mobile/android/key.properties.ornek` dosyasını aynı klasöre `key.properties` adıyla kopyala ve şifreleri,
+   `keyAlias=auhub` ve `.jks` dosyasının yolunu yaz (Windows'ta yolda `/` kullan, ör. `C:/Users/ad/auhub-release.jks`).
+3. APK'yı derle:
+
+   ```bash
+   cd mobile
+   flutter build apk --release
+   ```
+
+   Çıktı: `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+4. İmzayı kontrol et (isteğe bağlı): `keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk`.
+   Sahip bilgisi 1. adımda yazılanlar olmalı ("Android Debug" değil).
+5. APK'yı telefona kopyalayıp kur (bilinmeyen kaynaklara izin vermek gerekebilir), API'yi `--urls http://0.0.0.0:5135`
+   ile başlat, uygulamada **Sunucu Ayarı**'na `http://<bilgisayarın-IP>:5135` yaz.
+
+API yerel ağda `http` ile çalıştığı için `AndroidManifest.xml` içinde `android:usesCleartextTraffic="true"` vardır;
+Android 9 ve sonrası release derlemelerinde bu olmadan `http` istekleri engellenir.
+
+### Ekran Görüntüleri
+
+Ekran görüntüleri `docs/ekranlar/` klasörüne eklenecek ve bu bölümde listelenecek.
 
 ---
 
@@ -288,6 +402,7 @@ API adresi `mobile/lib/core/constants/api_constants.dart` dosyasındaki `ApiSabi
 | Veritabanı | PostgreSQL |
 | ORM | Entity Framework Core 10 |
 | API Dokümantasyonu | OpenAPI / Swagger |
+| Giriş deneme sınırı | ASP.NET Core Rate Limiting (sabit pencere) |
 | Harita | flutter_map + OpenStreetMap |
 | Excel Okuma | ClosedXML (API), file_picker (mobil) |
 

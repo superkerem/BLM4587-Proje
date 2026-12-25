@@ -80,6 +80,12 @@ class YanMenu extends StatelessWidget {
                       aktif: aktifRota == modul.rota,
                       onTap: () => _git(context, modul.rota),
                     ),
+                  _MenuBaglantisi(
+                    ikon: Icons.dns_outlined,
+                    baslik: 'Sunucu Ayarı',
+                    aktif: aktifRota == '/ayarlar/sunucu',
+                    onTap: () => _git(context, '/ayarlar/sunucu'),
+                  ),
                 ],
               ),
             ),

@@ -17,4 +17,7 @@ namespace api.Dtos
         public static HataYaniti Alan(string alan, string mesaj) =>
             new(mesaj, new Dictionary<string, string[]> { [alan] = new[] { mesaj } });
     }
+
+    // GET api/durum: sunucunun ayakta olduğunu ve bu API olduğunu gösterir.
+    public record DurumYaniti(string Ad, DateTime SunucuZamani);
 }
