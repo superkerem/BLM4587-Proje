@@ -1,7 +1,18 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Release imza bilgileri android/key.properties dosyasından okunur. Bu dosya ve .jks anahtarı
+// .gitignore'da olduğu için depoya girmez; nasıl oluşturulacağı ana README'de anlatılıyor.
+val imzaDosyasi = rootProject.file("key.properties")
+val imzaBilgileri = Properties()
+if (imzaDosyasi.exists()) {
+    FileInputStream(imzaDosyasi).use { imzaBilgileri.load(it) }
 }
 
 android {
@@ -29,11 +40,26 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (imzaDosyasi.exists()) {
+            create("release") {
+                keyAlias = imzaBilgileri.getProperty("keyAlias")
+                keyPassword = imzaBilgileri.getProperty("keyPassword")
+                storeFile = file(imzaBilgileri.getProperty("storeFile"))
+                storePassword = imzaBilgileri.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // key.properties varsa APK kendi anahtarımızla imzalanır. Yoksa (ör. anahtarı olmayan
+            // bir bilgisayarda) `flutter run --release` çalışabilsin diye debug anahtarı kullanılır.
+            signingConfig = if (imzaDosyasi.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
