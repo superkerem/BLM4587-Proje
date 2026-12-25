@@ -38,6 +38,8 @@ namespace api.Tests
             Environment.SetEnvironmentVariable("Jwt__Anahtar", "test-icin-en-az-otuz-iki-karakterlik-anahtar");
             Environment.SetEnvironmentVariable("YoneticiHesabi__Email", YoneticiEmail);
             Environment.SetEnvironmentVariable("YoneticiHesabi__Sifre", YoneticiSifre);
+            // Testler aynı adresten çok sayıda giriş/kayıt isteği atar; deneme sınırı ayrı testte denenir.
+            Environment.SetEnvironmentVariable("GirisSiniri__IzinSayisi", "10000");
 
             var secenekler = new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseNpgsql(testBaglantisi.ConnectionString)

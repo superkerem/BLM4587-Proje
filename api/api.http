@@ -1,5 +1,8 @@
 @api_HostAddress = http://localhost:5135
 
+### Sunucu durumu (giriş gerekmez; mobil Sunucu Ayarı ekranı bunu dener)
+GET {{api_HostAddress}}/api/durum
+
 ### Kayıt ol
 POST {{api_HostAddress}}/api/hesap/kayit
 Content-Type: application/json
@@ -618,4 +621,14 @@ Content-Type: application/json
 
 {
   "aktifMi": false
+}
+
+### Deneme sınırı: aynı adresten 60 saniyede 10'dan fazla giriş/kayıt isteği 429 alır.
+# Bu isteği art arda 11 kez gönderin; 11.'si "Çok fazla deneme yapıldı..." mesajı ve Retry-After başlığı döner.
+POST {{api_HostAddress}}/api/hesap/giris
+Content-Type: application/json
+
+{
+  "kullaniciAdiVeyaEmail": "deneme@ankara.edu.tr",
+  "sifre": "yanlis1234"
 }

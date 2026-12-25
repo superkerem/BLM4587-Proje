@@ -4,6 +4,7 @@ using api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
 
@@ -25,8 +26,10 @@ namespace api.Controllers
         }
 
         [HttpPost("kayit")]
+        [EnableRateLimiting(GirisSiniri.PolitikaAdi)]
         [ProducesResponseType<OturumYaniti>(StatusCodes.Status200OK)]
         [ProducesResponseType<HataYaniti>(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType<HataYaniti>(StatusCodes.Status429TooManyRequests)]
         public async Task<IActionResult> Kayit(KayitIstegi istek)
         {
             var ogrenciNo = string.IsNullOrWhiteSpace(istek.OgrenciNo) ? null : istek.OgrenciNo.Trim();
@@ -58,9 +61,11 @@ namespace api.Controllers
         }
 
         [HttpPost("giris")]
+        [EnableRateLimiting(GirisSiniri.PolitikaAdi)]
         [ProducesResponseType<OturumYaniti>(StatusCodes.Status200OK)]
         [ProducesResponseType<HataYaniti>(StatusCodes.Status400BadRequest)]
         [ProducesResponseType<HataYaniti>(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType<HataYaniti>(StatusCodes.Status429TooManyRequests)]
         public async Task<IActionResult> Giris(GirisIstegi istek)
         {
             var giris = istek.KullaniciAdiVeyaEmail.Trim();
