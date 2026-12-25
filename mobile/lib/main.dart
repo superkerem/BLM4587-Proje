@@ -22,6 +22,7 @@ import 'screens/kampus/kutuphane_ekrani.dart';
 import 'screens/kampus/ring_ekrani.dart';
 import 'screens/kampus/yemekhane_ekrani.dart';
 import 'screens/kayit_ekrani.dart';
+import 'screens/sunucu_ayari_ekrani.dart';
 import 'screens/yonetim/duyuru_form_ekrani.dart';
 import 'screens/yonetim/ders_form_ekrani.dart';
 import 'screens/yonetim/dersler_ekrani.dart';
@@ -37,9 +38,11 @@ import 'screens/yonetim/sinav_form_ekrani.dart';
 import 'screens/yonetim/sinavlar_ekrani.dart';
 import 'screens/yonetim/yemek_menusu_ekrani.dart';
 import 'services/oturum_servisi.dart';
+import 'services/sunucu_ayari.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SunucuAyari.yukle();
   await OturumServisi.ornek.oturumuYukle();
   runApp(const KampusPortaliApp());
   unawaited(OturumServisi.ornek.oturumuDogrula());
@@ -155,6 +158,7 @@ class _KampusPortaliAppState extends State<KampusPortaliApp> {
     } else {
       ekran = switch (ad) {
         '/kayit' => const KayitEkrani(),
+        '/ayarlar/sunucu' => const SunucuAyariEkrani(),
         '/erisim-engellendi' => const ErisimEngellendiEkrani(),
         _ => _oturum.girisYapildi ? const AnaSayfa() : const GirisEkrani(),
       };

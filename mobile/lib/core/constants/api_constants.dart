@@ -6,7 +6,12 @@ class ApiSabitleri {
   // flutter run --dart-define=API_URL=http://192.168.1.20:5135 ile değiştirilebilir.
   static const String _tanimliAdres = String.fromEnvironment('API_URL');
 
-  static String get baseUrl {
+  // Uygulama içindeki "Sunucu Ayarı" ekranından kaydedilen adres; varsa her şeyden önce gelir.
+  // Açılışta SunucuAyari.yukle() ile cihazdan okunur.
+  static String? kayitliAdres;
+
+  // Ayar yapılmadığında kullanılan adres: önce --dart-define, yoksa platforma göre yerel adres.
+  static String get varsayilanAdres {
     if (_tanimliAdres.isNotEmpty) return _tanimliAdres;
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:5135';
@@ -14,6 +19,9 @@ class ApiSabitleri {
     return 'http://localhost:5135';
   }
 
+  static String get baseUrl => kayitliAdres ?? varsayilanAdres;
+
+  static const String durum = '/api/durum';
   static const String kayit = '/api/hesap/kayit';
   static const String giris = '/api/hesap/giris';
   static const String ben = '/api/hesap/ben';
