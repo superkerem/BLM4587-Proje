@@ -30,6 +30,65 @@ Content-Type: application/json
 GET {{api_HostAddress}}/api/hesap/ben
 Authorization: Bearer {{giris.response.body.token}}
 
+### Profil
+GET {{api_HostAddress}}/api/hesap/profil
+Authorization: Bearer {{giris.response.body.token}}
+
+### Profil güncelle (ad, soyad, öğrenci no)
+PUT {{api_HostAddress}}/api/hesap/profil
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "ad": "Ali",
+  "soyad": "Yılmaz",
+  "ogrenciNo": "22290001"
+}
+
+### 400: öğrenci numarası başka bir kullanıcıda kayıtlı (önce bu numarayla başka hesap açılmış olmalı)
+PUT {{api_HostAddress}}/api/hesap/profil
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "ad": "Ali",
+  "soyad": "Yılmaz",
+  "ogrenciNo": "22290002"
+}
+
+### Şifre değiştir (204)
+POST {{api_HostAddress}}/api/hesap/sifre-degistir
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "mevcutSifre": "sifre1234",
+  "yeniSifre": "yenisifre1234",
+  "yeniSifreTekrar": "yenisifre1234"
+}
+
+### Şifreyi geri al (aşağıdaki örnekler eski şifreyle giriş yapar)
+POST {{api_HostAddress}}/api/hesap/sifre-degistir
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "mevcutSifre": "yenisifre1234",
+  "yeniSifre": "sifre1234",
+  "yeniSifreTekrar": "sifre1234"
+}
+
+### 400: mevcut şifre yanlış
+POST {{api_HostAddress}}/api/hesap/sifre-degistir
+Authorization: Bearer {{giris.response.body.token}}
+Content-Type: application/json
+
+{
+  "mevcutSifre": "yanlis1234",
+  "yeniSifre": "yenisifre1234",
+  "yeniSifreTekrar": "yenisifre1234"
+}
+
 ### Yönetim: tüm kullanıcılar (sadece Yonetici rolü, diğerlerine 403)
 GET {{api_HostAddress}}/api/yonetim/kullanicilar
 Authorization: Bearer {{giris.response.body.token}}

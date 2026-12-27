@@ -33,7 +33,9 @@ class ApiHatasi implements Exception {
 class ApiIstemcisi {
   ApiIstemcisi({http.Client? client}) : _client = client ?? http.Client();
 
-  final http.Client _client;
+  http.Client _client;
+
+  set client(http.Client yeni) => _client = yeni;
 
   // Oturum servisi token'ı buraya verir; her istekte Authorization başlığına eklenir.
   String? token;

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/moduller.dart';
@@ -95,6 +97,8 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
   MekanTuru? _filtre;
   Mekan? _secili;
   _HaritaDuragi? _seciliDurak;
+  LatLng? _konumum;
+  bool _konumAraniyor = false;
 
   List<Polygon> _cokgenler = [];
   String? _cokgenAnahtari;
@@ -331,7 +335,54 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
     final sinir = LatLngBounds(_kampusSiniri.southWest, _kampusSiniri.northEast);
     final durak = _seciliDurak;
     if (durak != null && !_kampusSiniri.contains(durak.konum)) sinir.extend(durak.konum);
+    final konum = _konumum;
+    if (konum != null && !_kampusSiniri.contains(konum)) sinir.extend(konum);
     return sinir;
+  }
+
+  Future<void> _konumumaGit() async {
+    final mesajci = ScaffoldMessenger.of(context);
+    void bilgiVer(String mesaj) => mesajci.showSnackBar(SnackBar(content: Text(mesaj)));
+
+    setState(() => _konumAraniyor = true);
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        bilgiVer('Konum servisi kapalı. Konumunuzu görmek için cihazın konum ayarını açın.');
+        return;
+      }
+      var izin = await Geolocator.checkPermission();
+      if (izin == LocationPermission.denied) izin = await Geolocator.requestPermission();
+      if (izin == LocationPermission.denied) {
+        bilgiVer('Konum izni verilmedi. Konumunuzu görmek için izin vermeniz gerekir.');
+        return;
+      }
+      if (izin == LocationPermission.deniedForever) {
+        bilgiVer('Konum izni kapalı. Uygulama ayarlarından konum iznini açabilirsiniz.');
+        return;
+      }
+
+      final konum = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
+      );
+      if (!mounted) return;
+      final nokta = LatLng(konum.latitude, konum.longitude);
+      setState(() => _konumum = nokta);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        try {
+          _haritaKontrolcusu.move(nokta, math.max(_haritaKontrolcusu.camera.zoom, 17.0));
+        } catch (_) {
+          return;
+        }
+      });
+      if (!_kampusSiniri.contains(nokta)) bilgiVer('Kampüs dışındasınız; harita konumunuza götürüldü.');
+    } on TimeoutException {
+      bilgiVer('Konum zamanında alınamadı. Açık bir alanda tekrar deneyin.');
+    } catch (_) {
+      bilgiVer('Konum alınamadı. Konum servisini ve izni kontrol edip tekrar deneyin.');
+    } finally {
+      if (mounted) setState(() => _konumAraniyor = false);
+    }
   }
 
   void _filtreSec(MekanTuru? tur) {
@@ -461,6 +512,20 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
         return Stack(
           children: [
             _haritaKatmani(baslangicMerkezi, baslangicYakinligi, isaretliDuraklar),
+            Positioned(
+              top: 12,
+              left: 12,
+              child: FloatingActionButton.small(
+                heroTag: null,
+                tooltip: 'Konumum',
+                backgroundColor: Renkler.yuzey,
+                foregroundColor: Renkler.vurgu,
+                onPressed: _konumAraniyor ? null : _konumumaGit,
+                child: _konumAraniyor
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.my_location),
+              ),
+            ),
             if (kart != null && yana)
               Positioned(
                 top: 12,
@@ -534,6 +599,27 @@ class _HaritaEkraniState extends State<HaritaEkrani> {
               ),
           ],
         ),
+        if (_konumum != null)
+          MarkerLayer(
+            markers: [
+              Marker(
+                point: _konumum!,
+                width: 24,
+                height: 24,
+                child: Tooltip(
+                  message: 'Konumum',
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Renkler.vurgu,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: const [BoxShadow(color: Color(0x550E4A87), blurRadius: 8, spreadRadius: 4)],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         const SimpleAttributionWidget(source: Text('OpenStreetMap katkıcıları')),
       ],
     );
