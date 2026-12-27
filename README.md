@@ -390,9 +390,9 @@ Android 9 ve sonrası release derlemelerinde bu olmadan `http` istekleri engelle
 
 Görüntüler Android emülatöründe (Pixel 7 Pro) yönetici hesabıyla alınmıştır.
 
-| Giriş | Ana Sayfa | Sunucu Ayarı |
-|---|---|---|
-| <img src="docs/ekranlar/giris.png" width="240" alt="Giriş ekranı"> | <img src="docs/ekranlar/ana-sayfa.png" width="240" alt="Ana sayfa"> | <img src="docs/ekranlar/sunucu-ayari.png" width="240" alt="Sunucu Ayarı ekranı"> |
+| Giriş | Ana Sayfa |
+|---|---|
+| <img src="docs/ekranlar/giris.png" width="240" alt="Giriş ekranı"> | <img src="docs/ekranlar/ana-sayfa.png" width="240" alt="Ana sayfa"> |
 
 | Kampüs Haritası | Ring Seferleri | Kütüphane |
 |---|---|---|
