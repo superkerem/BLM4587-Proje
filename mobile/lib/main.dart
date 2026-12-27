@@ -22,6 +22,7 @@ import 'screens/kampus/kutuphane_ekrani.dart';
 import 'screens/kampus/ring_ekrani.dart';
 import 'screens/kampus/yemekhane_ekrani.dart';
 import 'screens/kayit_ekrani.dart';
+import 'screens/profil_ekrani.dart';
 import 'screens/sunucu_ayari_ekrani.dart';
 import 'screens/yonetim/duyuru_form_ekrani.dart';
 import 'screens/yonetim/ders_form_ekrani.dart';
@@ -158,6 +159,7 @@ class _KampusPortaliAppState extends State<KampusPortaliApp> {
     } else {
       ekran = switch (ad) {
         '/kayit' => const KayitEkrani(),
+        '/profil' => _oturum.girisYapildi ? const ProfilEkrani() : const GirisEkrani(),
         '/ayarlar/sunucu' => const SunucuAyariEkrani(),
         '/erisim-engellendi' => const ErisimEngellendiEkrani(),
         _ => _oturum.girisYapildi ? const AnaSayfa() : const GirisEkrani(),

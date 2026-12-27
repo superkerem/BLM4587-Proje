@@ -25,6 +25,8 @@ class ApiSabitleri {
   static const String kayit = '/api/hesap/kayit';
   static const String giris = '/api/hesap/giris';
   static const String ben = '/api/hesap/ben';
+  static const String profil = '/api/hesap/profil';
+  static const String sifreDegistir = '/api/hesap/sifre-degistir';
   static const String yonetimKullanicilar = '/api/yonetim/kullanicilar';
   static String kullaniciRolu(int id) => '/api/yonetim/kullanicilar/$id/rol';
   static const String duyurular = '/api/duyurular';

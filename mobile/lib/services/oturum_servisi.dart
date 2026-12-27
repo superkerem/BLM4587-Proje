@@ -90,6 +90,41 @@ class OturumServisi extends ChangeNotifier {
     await _oturumuBaslat(json, kalici: false);
   }
 
+  Future<Kullanici> profilGetir() async {
+    final json = await api.get(ApiSabitleri.profil) as Map<String, dynamic>;
+    await _kullaniciyiGuncelle(Kullanici.fromJson(json));
+    return _kullanici!;
+  }
+
+  Future<void> profilGuncelle({required String ad, required String soyad, required String? ogrenciNo}) async {
+    final json = await api.put(ApiSabitleri.profil, {
+      'ad': ad.trim(),
+      'soyad': soyad.trim(),
+      'ogrenciNo': (ogrenciNo == null || ogrenciNo.trim().isEmpty) ? null : ogrenciNo.trim(),
+    }) as Map<String, dynamic>;
+    await _kullaniciyiGuncelle(Kullanici.fromJson(json));
+  }
+
+  Future<void> sifreDegistir({
+    required String mevcutSifre,
+    required String yeniSifre,
+    required String yeniSifreTekrar,
+  }) async {
+    await api.post(ApiSabitleri.sifreDegistir, {
+      'mevcutSifre': mevcutSifre,
+      'yeniSifre': yeniSifre,
+      'yeniSifreTekrar': yeniSifreTekrar,
+    });
+  }
+
+  Future<void> _kullaniciyiGuncelle(Kullanici kullanici) async {
+    _kullanici = kullanici;
+    if (await _depo.read(key: _tokenAnahtari) != null) {
+      await _depo.write(key: _kullaniciAnahtari, value: jsonEncode(kullanici.toJson()));
+    }
+    notifyListeners();
+  }
+
   // Herhangi bir istekte 401 gelirse: token'ın süresi dolmuş ya da geçersiz.
   Future<void> _oturumSuresiDoldu() async {
     if (api.token == null) return;
