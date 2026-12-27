@@ -388,7 +388,27 @@ Android 9 ve sonrası release derlemelerinde bu olmadan `http` istekleri engelle
 
 ### Ekran Görüntüleri
 
-Ekran görüntüleri `docs/ekranlar/` klasörüne eklenecek ve bu bölümde listelenecek.
+Görüntüler Android emülatöründe (Pixel 7 Pro) yönetici hesabıyla alınmıştır.
+
+| Giriş | Ana Sayfa | Sunucu Ayarı |
+|---|---|---|
+| <img src="docs/ekranlar/giris.png" width="240" alt="Giriş ekranı"> | <img src="docs/ekranlar/ana-sayfa.png" width="240" alt="Ana sayfa"> | <img src="docs/ekranlar/sunucu-ayari.png" width="240" alt="Sunucu Ayarı ekranı"> |
+
+| Kampüs Haritası | Ring Seferleri | Kütüphane |
+|---|---|---|
+| <img src="docs/ekranlar/harita.png" width="240" alt="Kampüs haritası"> | <img src="docs/ekranlar/ring.png" width="240" alt="Ring seferleri"> | <img src="docs/ekranlar/kutuphane.png" width="240" alt="Kütüphane masa ayırma"> |
+
+| Yemekhane/Kantin | Etkinlikler | Profil |
+|---|---|---|
+| <img src="docs/ekranlar/yemekhane.png" width="240" alt="Yemekhane menüsü"> | <img src="docs/ekranlar/etkinlikler.png" width="240" alt="Etkinlik takvimi"> | <img src="docs/ekranlar/profil.png" width="240" alt="Profil ekranı"> |
+
+| Yönetim (Yemek Menüsü) |
+|---|
+| <img src="docs/ekranlar/yonetim.png" width="240" alt="Yemek menüsü yönetimi"> |
+
+Swagger arayüzü:
+
+<img src="docs/ekranlar/swagger.png" width="720" alt="Swagger arayüzü">
 
 ---
 
